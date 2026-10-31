@@ -413,7 +413,7 @@ export default {
   plFixRaise: r => `Raise the source to ${r}`,
   plFixRaiseMachines: n => `Raise the source to ${n} ${n === '1' ? 'machine' : 'machines'}`, plFixRaiseExtractors: n => `Raise the source to ${n} ${n === '1' ? 'extractor' : 'extractors'}`, plFixCreate: side => (side === 'in' ? 'Create a source' : 'Create a destination'),
   plFixReduceTip: 'Fewer machines make less of everything the recipe makes, the main product included.',
-  plPanelOpen: 'Open panel', plPanelClose: 'Close panel', plPanelIn: 'In', plPanelOut: 'Out', plPanelFactory: 'Factory',
+  plPanelOpen: 'Open panel', plPanelClose: 'Close panel', plPanelIn: 'In', plPanelOut: 'Out', plPerMachineRate: r => `${r} per machine`, plPanelFactory: 'Factory',
   plPanelSheet: 'Details panel', plSeeScale: 'See to scale', plBackMontar: 'Back to building',
   plLigOf: item => `${item} connection`, plLigFromTo: (a, b) => `${a} to ${b}`, plLigPasses: 'Carries', plLigLines: 'Lines',
   plLigLinesSub: 'source to destination', plLigMontagem: 'Setup', plMapLigs: 'Connections', plMapNoBlocks: 'No blocks yet. Double-click the map to create the first one.',

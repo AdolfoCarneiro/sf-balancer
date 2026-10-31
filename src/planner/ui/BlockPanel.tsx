@@ -15,7 +15,7 @@ import type {
 } from '../model/types.ts';
 import type { Pt, Rect } from '../model/map/geo.ts';
 import { rotated } from '../model/map/edit.ts';
-import { portStates, type PortState } from '../model/portstate.ts';
+import { perMachine, portStates, type PortState } from '../model/portstate.ts';
 import { fixesFor, problemSentence, type Fix } from '../model/fixes.ts';
 import { NumField } from './NumField.tsx';
 import { RowsPreview } from './RowsPreview.tsx';
@@ -62,7 +62,8 @@ function stateText(p: PortState, data: GameData): string {
   }
 }
 
-function PortRow({ p, data }: { p: PortState; data: GameData }) {
+// each: quanto uma máquina só faz nessa porta (no clock do bloco), embaixo do total.
+function PortRow({ p, data, each }: { p: PortState; data: GameData; each?: number }) {
   const it = data.items[p.item], url = iconUrl(p.item), st = stateText(p, data);
   return (
     <li className={'pl-prow pl-prow-' + p.kind}>
@@ -71,7 +72,10 @@ function PortRow({ p, data }: { p: PortState; data: GameData }) {
         <span>{it?.name ?? p.item}</span>
         {st && <small>{st}</small>}
       </span>
-      <b>{p.rate === null ? t('plUnbounded') : rateText(it, p.rate)}</b>
+      <span className="pl-prow-r">
+        <b>{p.rate === null ? t('plUnbounded') : rateText(it, p.rate)}</b>
+        {each !== undefined && <small>{t('plPerMachineRate', rateText(it, each))}</small>}
+      </span>
     </li>
   );
 }
@@ -85,6 +89,7 @@ export function BlockPanel({ block: b, flow, factory: f, data, rect, place, onPl
   const badges = bf ? blockBadges(bf, flow).filter(x => x.side === 'block' && x.kind !== 'stalled') : [];
   const ports = bf ? portStates(bf) : [];
   const ins = ports.filter(p => p.side === 'in'), outs = ports.filter(p => p.side === 'out');
+  const each = perMachine(b, data);
   const gap = (label: string, k: 'gapRow' | 'gapMachine') => (
     <NumField label={label} value={place[k] ?? 0} valid={n => n >= 0 && n <= GAP_MAX} bad={t('plMapGapBad')}
       onCommit={n => onPlace({ ...place, [k]: n })} />
@@ -123,13 +128,13 @@ export function BlockPanel({ block: b, flow, factory: f, data, rect, place, onPl
       {ins.length > 0 && (
         <section className="pl-bp-ports" aria-labelledby="pl-bp-in">
           <h3 className="pl-insp-h" id="pl-bp-in">{t('plPanelIn')}</h3>
-          <ul className="pl-prows">{ins.map(p => <PortRow key={p.item} p={p} data={data} />)}</ul>
+          <ul className="pl-prows">{ins.map(p => <PortRow key={p.item} p={p} data={data} each={each.get('in:' + p.item)} />)}</ul>
         </section>
       )}
       {outs.length > 0 && (
         <section className="pl-bp-ports" aria-labelledby="pl-bp-out">
           <h3 className="pl-insp-h" id="pl-bp-out">{t('plPanelOut')}</h3>
-          <ul className="pl-prows">{outs.map(p => <PortRow key={p.item} p={p} data={data} />)}</ul>
+          <ul className="pl-prows">{outs.map(p => <PortRow key={p.item} p={p} data={data} each={each.get('out:' + p.item)} />)}</ul>
         </section>
       )}
       {ports.filter(p => EXPLAINED.has(p.kind)).map(p => {

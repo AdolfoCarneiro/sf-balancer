@@ -413,7 +413,7 @@ export default {
   plFixRaise: r => `Aumentar a fonte para ${r}`,
   plFixRaiseMachines: n => `Aumentar a fonte para ${n} ${n === '1' ? 'máquina' : 'máquinas'}`, plFixRaiseExtractors: n => `Aumentar a fonte para ${n} ${n === '1' ? 'extrator' : 'extratores'}`, plFixCreate: side => (side === 'in' ? 'Criar uma fonte' : 'Criar um destino'),
   plFixReduceTip: 'Menos máquinas produzem menos de tudo o que a receita faz, inclusive o produto principal.',
-  plPanelOpen: 'Abrir painel', plPanelClose: 'Fechar painel', plPanelIn: 'Entra', plPanelOut: 'Sai', plPanelFactory: 'Fábrica',
+  plPanelOpen: 'Abrir painel', plPanelClose: 'Fechar painel', plPanelIn: 'Entra', plPanelOut: 'Sai', plPerMachineRate: r => `${r} por máquina`, plPanelFactory: 'Fábrica',
   plPanelSheet: 'Painel de detalhes', plSeeScale: 'Ver em escala', plBackMontar: 'Voltar a montar',
   plLigOf: item => `Ligação de ${item}`, plLigFromTo: (a, b) => `${a} para ${b}`, plLigPasses: 'Passa', plLigLines: 'Linhas',
   plLigLinesSub: 'origem para destino', plLigMontagem: 'Montagem', plMapLigs: 'Ligações', plMapNoBlocks: 'Nenhum bloco ainda. Dê duplo clique no mapa para criar o primeiro.',

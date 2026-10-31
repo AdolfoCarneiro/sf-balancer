@@ -4,7 +4,7 @@ import game from '../../src/planner/data/game.json' with { type: 'json' };
 import type { Block, Factory, GameData, Link, RecipeBlock } from '../../src/planner/model/types.ts';
 import { setCollect } from '../../src/planner/model/factory.ts';
 import { solveFactory } from '../../src/planner/model/solve.ts';
-import { factoryBalance, nextProblem, portStates, type PortState } from '../../src/planner/model/portstate.ts';
+import { factoryBalance, nextProblem, perMachine, portStates, type PortState } from '../../src/planner/model/portstate.ts';
 import { close } from './fixtures.ts';
 
 const data = game as GameData;
@@ -118,4 +118,14 @@ test('nextProblem: circular, por tipo, travada conta como falta', () => {
 
 test('balanço da fábrica vazia', () => {
   assert.deepEqual(factoryBalance(fac([]), solveFactory(fac([]), data), data), { ins: [], outs: [], sink: [], power: 0, use: 0, problems: [] });
+});
+
+test('por máquina: a receita no clock do bloco, um extrator só, nada na Entrada', () => {
+  const r = { ...recipe('s1', 'Recipe_Alternate_PureIronIngot_C'), clock: 50 };
+  const m = perMachine(r, data);
+  close(m.get('out:Desc_IronIngot_C') ?? null, 32.5);
+  close(m.get('in:Desc_OreIron_C') ?? null, 17.5);
+  const e: Block = { id: 'e', kind: 'extractor', building: 'Build_MinerMk2_C', item: 'Desc_OreIron_C', purity: 'pure', count: 4, clock: 100 } as Block;
+  close(perMachine(e, data).get('out:Desc_OreIron_C') ?? null, 240);
+  assert.equal(perMachine({ id: 'i', kind: 'input', item: 'Desc_OreIron_C', rate: null } as Block, data).size, 0);
 });

@@ -1,5 +1,6 @@
 // Estado de cada porta (falta, sobra, saída, travada) e o balanço da fábrica inteira. Puro: o canvas e a barra só mostram.
-import { isSource, type Block, type Factory, type GameData, type ItemId, type StageId } from './types.ts';
+import { extractorRate, rowRecipe } from './factory.ts';
+import { hasRows, isSource, type Block, type Factory, type GameData, type ItemId, type StageId } from './types.ts';
 import { EPS, type BlockFlow, type FlowResult } from './solve.ts';
 
 export type PortKind = 'ok' | 'deficit' | 'surplus' | 'exit' | 'entry' | 'stalled';
@@ -90,4 +91,18 @@ export function nextProblem(problems: PortState[], kind: 'deficit' | 'surplus', 
   if (!list.length) return null;
   const index = (Math.max(-1, last) + 1) % list.length;
   return { index, problem: list[index] };
+}
+
+// Quanto uma máquina só faz em cada porta, no clock do bloco (chave `in:<item>` / `out:<item>`): a receita (ou a do
+// gerador) e, no extrator e no Miner com Mk, um prédio só. Vazio onde não há máquina (Entrada, Miner antigo, sobras).
+export function perMachine(b: Block, d: GameData): Map<string, number> {
+  const m = new Map<string, number>();
+  if (hasRows(b)) {
+    const r = rowRecipe(d, b);
+    if (!r) return m;
+    const k = (b.clock ?? 100) / 100;
+    for (const x of r.ins) m.set('in:' + x.item, (m.get('in:' + x.item) ?? 0) + x.perMin * k);
+    for (const x of r.outs) m.set('out:' + x.item, (m.get('out:' + x.item) ?? 0) + x.perMin * k);
+  } else if (b.kind === 'extractor' && d.extractors[b.building]) m.set('out:' + b.item, extractorRate(d, b));
+  return m;
 }
