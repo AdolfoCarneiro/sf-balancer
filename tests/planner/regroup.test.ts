@@ -64,7 +64,7 @@ test('reagrupar na Fábrica: vários produtores do mesmo item não reagrupam a o
 test('reagrupar na Fábrica: o link do Balancer pede para reagrupar', () => {
   const f = petrobras(), flow = solveFactory(f, data), m = meioFor(f, 'l4');
   const url = meioHash(m, f, flow, data);
-  assert.equal(decodeShare(url.slice(3))?.regroup, true);
+  assert.deepEqual(decodeShare(url.slice(3))?.regroup, { src: true, dst: true });
 });
 
 test('reagrupar na Fábrica: o modal não repete o aviso do lado que a montagem reagrupou, e conta os Splitters da máquina dividida', () => {
@@ -76,4 +76,19 @@ test('reagrupar na Fábrica: o modal não repete o aviso do lado que a montagem 
   assert.ok(flowView(m, f, flow, data, base.key).warnings.some(w => w.includes('1.300')));
   const r = meioResult(m, f, flow, data);
   assert.equal(altPieces(r.plan.alternatives[0], r.geos[key]).splitters, 6);
+});
+
+test('reagrupar no Balancer: o "por linha" digitado depois tira o pedido da Fábrica daquele lado', async () => {
+  const M = await import('../../src/balancer/model.ts');
+  const inp = { ...M.defaults(), regroup: { src: true, dst: true } };
+  const ed = M.editInputs(inp, 'src', 0, 'per', '6');
+  assert.deepEqual(ed.regroup, { src: false, dst: true });
+  assert.equal(M.readInput(ed, []).input.regroup.src, false);
+  assert.equal(M.readInput(ed, []).input.regroup.dst, true);
+  assert.equal(M.nextStage(inp).regroup, undefined);
+});
+
+test('reagrupar na Fábrica: o link leva o que a Fábrica pode reagrupar, lado por lado', () => {
+  const f = petrobras(), flow = solveFactory(f, data);
+  assert.deepEqual(decodeShare(meioHash(meioFor(f, 'l14'), f, flow, data).slice(3))?.regroup, { src: false, dst: true });
 });

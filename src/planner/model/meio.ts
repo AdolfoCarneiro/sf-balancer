@@ -259,7 +259,7 @@ export function meioHash(meio: Meio, f: Factory, flow: FlowResult, d: GameData, 
   return '#s=' + encodeShare({
     item: d.items[meio.item].name, src: inp.srcGroups.map(row), dst: inp.dstGroups.map(row),
     medium: inp.medium, ...(fluid ? { pipe: inp.tier } : { belt: inp.tier }),
-    policy: inp.policy, excess: inp.excess, conv: inp.conv, lang: 'en', regroup: true,
+    policy: inp.policy, excess: inp.excess, conv: inp.conv, lang: 'en', regroup: inp.regroup,
     ...(selectedKey ? { selectedKey } : {}),
   });
 }

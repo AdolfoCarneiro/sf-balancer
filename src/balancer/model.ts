@@ -18,8 +18,9 @@ export type Conv = 'k-1' | 'k';
 export interface Inputs {
   item: string; src: Group[]; dst: Group[];
   medium: Medium; belt: string; pipe: string; policy: Policy; excess: Excess; conv: Conv;
-  // Veio da Fábrica: a ligação pode reagrupar os dois lados mesmo com "por linha" preenchido.
-  regroup?: boolean;
+  // Veio da Fábrica: os lados que a ligação pode reagrupar mesmo com "por linha" preenchido (digitar o "por linha"
+  // daquele lado tira).
+  regroup?: { src: boolean; dst: boolean };
 }
 // Salvo no navegador, no cenário e no link: as entradas, a alternativa escolhida e o idioma em que os números estão.
 export interface Saved extends Inputs { selectedKey: string | null; lang: string }
@@ -42,6 +43,12 @@ const group = (g: Partial<Group> | undefined): Group => ({
   driver: pick(g?.driver, ['machines', 'clock', 'total'], 'machines'),
   count: g?.count ?? '', clock: g?.clock ?? '', nominal: g?.nominal ?? '', total: g?.total ?? '', per: g?.per ?? '',
 });
+const regroupIn = (v: unknown): { regroup?: { src: boolean; dst: boolean } } => {
+  if (v === true) return { regroup: { src: true, dst: true } };
+  if (!v || typeof v !== 'object') return {};
+  const o = v as { src?: unknown; dst?: unknown }, r = { src: o.src === true, dst: o.dst === true };
+  return r.src || r.dst ? { regroup: r } : {};
+};
 // Um estado salvo (ou de link, de cenário, de antes) como o formulário entende; lado vazio volta ao exemplo.
 export function normalize(s: Partial<Saved>): Inputs {
   const n: Inputs = {
@@ -54,7 +61,7 @@ export function normalize(s: Partial<Saved>): Inputs {
     policy: pick(s.policy, ['represar', 'sink', 'extra'], 'represar'),
     excess: s.excess === 'sink' ? 'sink' : 'represar',
     conv: pick(s.conv, ['k-1', 'k'], 'k-1'),
-    ...(s.regroup === true ? { regroup: true } : {}),
+    ...regroupIn(s.regroup),
   };
   return withMedium(n, n.medium);
 }
@@ -78,6 +85,16 @@ export function editGroup(g: Group, k: Field, value: string): Group {
   return n;
 }
 
+// Um campo de um grupo editado. "Por linha" digitado é a escolha do agrupamento daquele lado: tira o pedido da
+// Fábrica de reagrupar ele.
+export function editInputs(s: Inputs, side: Side, i: number, k: Field, v: string): Inputs {
+  const n: Inputs = { ...s, [side]: s[side].map((g, j) => (j === i ? editGroup(g, k, v) : g)) };
+  if (k !== 'per' || !s.regroup?.[side]) return n;
+  const r = { ...s.regroup, [side]: false };
+  if (r.src || r.dst) n.regroup = r; else delete n.regroup;
+  return n;
+}
+
 // Etapa seguinte: as máquinas do destino viram a origem; a taxa do item novo e o destino ficam para preencher.
 export function nextStage(s: Inputs): Inputs {
   const src = s.dst.map(g => {
@@ -88,7 +105,8 @@ export function nextStage(s: Inputs): Inputs {
     }
     return v;
   });
-  return { ...s, item: '', src, dst: [emptyGroup()] };
+  const { regroup: _, ...rest } = s;
+  return { ...rest, item: '', src, dst: [emptyGroup()] };
 }
 
 // Os números digitados mudam de formato junto com o idioma ("65,5" vira "65.5").
@@ -149,7 +167,7 @@ export function readInput(s: Inputs, blueprints: Blueprint[]): Read {
       policy: fluid && s.policy === 'sink' ? 'represar' : s.policy, excess: fluid ? 'represar' : s.excess, conv: s.conv,
       blueprints,
       // O "por linha" digitado é a escolha do agrupamento daquele lado: a ligação não reagrupa ele.
-      regroup: { src: !!s.regroup || !s.src.some(g => g.per.trim()), dst: !!s.regroup || !s.dst.some(g => g.per.trim()) },
+      regroup: { src: !!s.regroup?.src || !s.src.some(g => g.per.trim()), dst: !!s.regroup?.dst || !s.dst.some(g => g.per.trim()) },
     },
   };
 }

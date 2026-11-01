@@ -459,6 +459,18 @@ function regroupSide(built, allow, cap, fluid) {
   return { N: gs.reduce((s, g) => s + g.N, 0), rate, nominal: gs[0].nominal, clock: gs[0].clock };
 }
 
+// O destino de um agrupamento em texto: "5 linhas de 11 máquinas + 1 linha de 5 máquinas"; o lado que ficou como veio
+// (b null) pelas taxas, como as outras linhas.
+function dstText(g) {
+  if (g.b === null) return summarizeRates(g.dst.lines);
+  const parts = [];
+  for (const l of g.dst.lines) {
+    const x = parts.find(q => q.m === l.machines);
+    if (x) x.n++; else parts.push({ m: l.machines, n: 1 });
+  }
+  return parts.map(q => t('regroupDst', q.n, q.m)).join(' + ');
+}
+
 // Linhas compridas que a alternativa usa: as de origem que não sobram e todas as de destino.
 const linesUsed = (a, nSrc, nDst) => nSrc - a.leftovers.length + nDst;
 
@@ -473,14 +485,14 @@ function regroupAlts(src, dst, baseBest, cap, policy, input, excess, fluid, conv
   for (const g of regroupCandidates(S, D, cap, { baseSrc: src, baseDst: dst })) {
     const best = alternativesFor(g.src, g.dst, cap, policy, input, excess, fluid)[0];
     if (!best) continue;
-    const rs = summarizeRates(g.src.lines);
+    const rs = summarizeRates(g.src.lines), ds = dstText(g);
     // Módulos: ligação direta sem represa (cheia, ou com a falta de arredondamento de quem pede um pouco mais).
     const module = best.kind === 'direct' && (best.full || best.held < 0.05) && g.a !== null && g.src.groups[0].rem === 0 && typeof g.b === 'number'
       && g.dst.lines.every(l => l.machines === g.b);
     const u = g.a === null ? 0 : g.q > 1 ? g.q * Math.floor(g.a) + 1 : g.a;
     out.push({
-      ...best, key: `${g.key}:${best.key}`, title: t('planRegroup', rs, best.title),
-      caseLabel: module ? t('caseModules', u, g.q * g.b) : t('caseRegroup', rs, t('regroupDst', g.dst.lines.length, g.dst.lines[0].machines)),
+      ...best, key: `${g.key}:${best.key}`, title: t('planRegroup', rs, ds, best.title),
+      caseLabel: module ? t('caseModules', u, g.q * g.b) : t('caseRegroup', rs, ds),
       src: g.src, dst: g.dst, collectMergers: manifoldPieces(g.src.lines, conv), distSplitters: manifoldPieces(g.dst.lines, conv),
       regroup: { key: g.key, a: g.a, q: g.q, b: g.b, units: g.units, shared: g.shared, exactClock: g.exactClock },
       extraCost: g.shared + LINE_COST * (linesUsed(best, g.src.lines.length, g.dst.lines.length) - ref) + REST_COST * g.rest,

@@ -16,7 +16,7 @@ import { useBps } from './prefs.ts';
 import { openNM } from './Library.tsx';
 import { nmOf } from '../seo/routes.js';
 import {
-  convertInputs, defaults, editGroup, emptyGroup, loadSaved, nextStage, normalize, readInput, save, withMedium,
+  convertInputs, defaults, editInputs, emptyGroup, loadSaved, nextStage, normalize, readInput, save, withMedium,
   type Field, type Inputs, type Saved, type Side,
 } from './model.ts';
 import './balancer.css';
@@ -235,7 +235,7 @@ export function Balancer({ nav, active }: { nav: Nav; active: boolean }) {
     focusNext.current = null;
   });
   const editField = (side: Side, i: number, k: Field, v: string) =>
-    set({ ...inp, [side]: inp[side].map((g, j) => (j === i ? editGroup(g, k, v) : g)) }, 'soon');
+    set(editInputs(inp, side, i, k, v), 'soon');
   const addGroup = (side: Side) => {
     focusNext.current = `bal-${side}-${inp[side].length}-count`;
     set({ ...inp, [side]: [...inp[side], emptyGroup()] }, 'now');

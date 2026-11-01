@@ -69,7 +69,8 @@ function dstLines(g, cap, b, count) {
 }
 
 const sig = (s, d) => [s, d].map(b => b.lines.map(l => r4(l.rate)).sort((x, y) => y - x).join(',')).join('|');
-const uniform = b => b.lines.every(l => l.machines === b.lines[0].machines);
+// Linhas iguais: mesma taxa e mesmo número de máquinas (a origem contínua tem machines 0 em todas).
+const uniform = b => b.lines.every(l => l.machines === b.lines[0].machines && Math.abs(l.rate - b.lines[0].rate) < 1e-6);
 
 // Pareando linha a linha (as maiores com as maiores): quanto o destino recebe só ligando direto.
 function servedDirect(s, d) {
@@ -119,7 +120,7 @@ export function regroupCandidates(src, dst, cap, opts = {}) {
       seen.add(s);
       const restless = so.a !== null ? so.built.groups[0].rem === 0 : uniform(S);
       const L = so.a !== null ? so.a * src.rate : S.lines[0].rate;
-      const exactClock = dst && restless && typeof b === 'number' && dst.nominal > 0 ? r4(100 * L / (b * dst.nominal)) : null;
+      const exactClock = dst && restless && typeof b === 'number' && uniform(D) && dst.nominal > 0 ? r4(100 * L / (b * dst.nominal)) : null;
       out.push({
         key: `r${so.tag}x${b ?? 'b'}`, src: S, dst: D, shared: so.shared, a: so.a, q: so.q, b, units: so.units, exactClock,
         rest: [...S.lines, ...D.lines].filter(l => l.partial).length,

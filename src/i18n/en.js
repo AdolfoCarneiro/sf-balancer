@@ -31,7 +31,7 @@ export default {
   stepContinuousPipe: (total, lines) => `flow of ${total}/min in ${lines} pipe${lines > 1 ? 's' : ''}.`,
   planHeader: 'Header pipe', planHeaderSub: 'The source pipes join into a single pipe and the destination pipes branch off it, connected with Pipeline Junctions. Each header carries at most the pipe capacity.',
   caseHeader: 'header pipe',
-  planRegroup: (src, inner) => `Regroup into ${src} · ${inner}`,
+  planRegroup: (src, dst, inner) => `Regroup into ${src} → ${dst} · ${inner}`,
   caseModules: (u, v) => `modules: ${u} source → ${v} destination`,
   caseRegroup: (src, dst) => `regrouped: ${src} → ${dst}`,
   regroupDst: (n, m) => `${n} ${n === 1 ? 'line' : 'lines'} of ${m} ${m === 1 ? 'machine' : 'machines'}`,

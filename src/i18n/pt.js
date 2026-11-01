@@ -31,7 +31,7 @@ export default {
   stepContinuousPipe: (total, lines) => `fluxo de ${total}/min em ${lines} cano${lines > 1 ? 's' : ''}.`,
   planHeader: 'Cano coletor', planHeaderSub: 'Os canos de origem entram num cano só e dele saem os canos de destino, ligados com Pipeline Junctions. Cada coletor leva no máximo a capacidade do cano.',
   caseHeader: 'cano coletor',
-  planRegroup: (src, inner) => `Reagrupar em ${src} · ${inner}`,
+  planRegroup: (src, dst, inner) => `Reagrupar em ${src} → ${dst} · ${inner}`,
   caseModules: (u, v) => `módulos: ${u} de origem → ${v} de destino`,
   caseRegroup: (src, dst) => `reagrupado: ${src} → ${dst}`,
   regroupDst: (n, m) => `${n} ${n === 1 ? 'linha' : 'linhas'} de ${m} ${m === 1 ? 'máquina' : 'máquinas'}`,

@@ -9,6 +9,15 @@ export function encodeShare(state) {
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
+const regroupOf = v => {
+  if (v === true) return { src: true, dst: true };
+  if (!v || typeof v !== 'object') return null;
+  const r = { src: v.src === true, dst: v.dst === true };
+  return r.src || r.dst ? r : null;
+};
+
+const regroupField = v => { const r = regroupOf(v); return r ? { regroup: r } : {}; };
+
 // Devolve só o que o formulário entende, com texto curto; link quebrado ou adulterado vira null.
 export function decodeShare(str) {
   let raw;
@@ -34,7 +43,8 @@ export function decodeShare(str) {
     conv: pick(raw.conv, ['k-1', 'k'], 'k-1'),
     selectedKey: typeof raw.selectedKey === 'string' ? raw.selectedKey.slice(0, 80) : null,
     lang: pick(raw.lang, LANGS, 'en'),
-    ...(raw.regroup === true ? { regroup: true } : {}),
+    // Que lados a Fábrica deixou reagrupar mesmo com "por linha" preenchido (true: o formato de antes, os dois).
+    ...regroupField(raw.regroup),
   };
 }
 

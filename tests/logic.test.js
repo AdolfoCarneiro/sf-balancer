@@ -1659,7 +1659,8 @@ test('reagrupar: lado fixo não tem passo próprio', () => {
 
 test('link guarda o pedido de reagrupar', () => {
   const st = { item: 'x', src: [{ driver: 'machines', count: '1', nominal: '1' }], dst: [{ driver: 'machines', count: '1', nominal: '1' }] };
-  assert.equal(L.decodeShare(L.encodeShare({ ...st, regroup: true })).regroup, true);
+  assert.deepEqual(L.decodeShare(L.encodeShare({ ...st, regroup: true })).regroup, { src: true, dst: true }, 'o formato de antes');
+  assert.deepEqual(L.decodeShare(L.encodeShare({ ...st, regroup: { src: false, dst: true } })).regroup, { src: false, dst: true });
   assert.ok(!('regroup' in L.decodeShare(L.encodeShare(st))), 'sem o pedido, o link antigo volta igual');
 });
 
@@ -1678,4 +1679,14 @@ test('reagrupar: com base-first, o agrupamento de hoje que já enche tudo contin
   // Quando o de hoje não enche, o reagrupado ganha mesmo assim.
   const q = L.computePlan({ ...REAL, regroupRank: 'base-first' });
   assert.ok(q.alternatives[0].key.startsWith('r3hx8:'), q.alternatives[0].key);
+});
+
+test('reagrupar: o título e o rótulo dizem o destino de verdade (e não se repetem)', () => {
+  const p = L.computePlan({ ...base, srcCount: 42, srcRate: 65, dstCount: 60, dstRate: 40 });
+  const a11 = L.computePlan({ ...base, srcCount: 42, srcRate: 65, dstCount: 60, dstRate: 40 }).alternatives.find(a => a.regroup?.key === 'r7x11');
+  if (a11) assert.ok(a11.caseLabel.includes('5 linhas de 11') && a11.caseLabel.includes('1 linha de 5'), a11.caseLabel);
+  const q = L.computePlan({ ...base, srcCount: 42, srcRate: 65, srcPer: 6, dstCount: 60, dstRate: 40, regroup: { src: false } });
+  const titles = q.alternatives.map(a => a.title);
+  assert.equal(new Set(titles).size, titles.length, titles.join(' | '));
+  assert.ok(p.alternatives[0].title.includes('6 linhas de 10'), p.alternatives[0].title);
 });

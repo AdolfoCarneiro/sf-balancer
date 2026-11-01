@@ -31,7 +31,7 @@ export default {
   stepContinuousPipe: (total, lines) => `flujo de ${total}/min en ${lines} tubería${lines > 1 ? 's' : ''}.`,
   planHeader: 'Tubería colectora', planHeaderSub: 'Las tuberías de origen entran en una sola y de ella salen las tuberías de destino, unidas con Pipeline Junctions. Cada colectora lleva como máximo la capacidad de la tubería.',
   caseHeader: 'tubería colectora',
-  planRegroup: (src, inner) => `Reagrupar en ${src} · ${inner}`,
+  planRegroup: (src, dst, inner) => `Reagrupar en ${src} → ${dst} · ${inner}`,
   caseModules: (u, v) => `módulos: ${u} de origen → ${v} de destino`,
   caseRegroup: (src, dst) => `reagrupado: ${src} → ${dst}`,
   regroupDst: (n, m) => `${n} ${n === 1 ? 'línea' : 'líneas'} de ${m} ${m === 1 ? 'máquina' : 'máquinas'}`,

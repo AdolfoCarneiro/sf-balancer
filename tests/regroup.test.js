@@ -67,3 +67,14 @@ test('clockHint: só sugere o que muda de verdade e cabe no jogo', () => {
   assert.equal(clockHint(80, 95), null);
   assert.equal(clockHint(260, 255), null);
 });
+
+test('clock exato só quando todas as linhas dos dois lados fecham (sem resto, mesma taxa)', () => {
+  const gs = regroupCandidates({ N: 42, rate: 65, nominal: 65, clock: 1 }, { N: 60, rate: 40, nominal: 40, clock: 1 }, 480, {});
+  const r11 = regroupCandidates({ N: 42, rate: 65, nominal: 65, clock: 1 }, { N: 60, rate: 40, nominal: 40, clock: 1 }, 480, { max: 99 }).find(g => g.key === 'r7x11');
+  assert.ok(r11, 'r7x11 existe');
+  assert.equal(r11.exactClock, null, '5 × 11 + 1 × 5: a linha de 5 não fecha');
+  assert.ok(gs.length);
+  // Origem contínua: linhas com machines 0 mas taxas diferentes não são iguais.
+  const baseSrc = buildLines([{ driver: 'total', total: 1290 }], 480);
+  for (const g of regroupCandidates(null, { N: 30, rate: 42, nominal: 42, clock: 1 }, 480, { baseSrc, max: 99 })) assert.equal(g.exactClock, null, g.key);
+});
