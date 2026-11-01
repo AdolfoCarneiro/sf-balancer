@@ -18,6 +18,8 @@ export interface MeioGroup { driver: 'clock'; count: number; clock: number; nomi
 export interface MeioInput {
   srcGroups: MeioGroup[]; dstGroups: MeioGroup[]; cap: number; tier: string; medium: 'item' | 'fluid';
   policy: Policy; excess: 'represar'; conv: 'k-1'; owners: { src: StageId[]; dst: StageId[] };
+  // Que lados o computePlan pode reagrupar.
+  regroup: { src: boolean; dst: boolean };
 }
 
 // Só o que o planner lê do resultado do computePlan.
@@ -183,6 +185,7 @@ export function meioInput(meio: Meio, f: Factory, flow: FlowResult, d: GameData)
   return {
     srcGroups: srcs.flatMap(x => x.gs), dstGroups: dsts.flatMap(x => x.gs),
     cap, tier, medium: it.fluid ? 'fluid' : 'item', policy, excess: 'represar', conv: 'k-1',
+    regroup: { src: false, dst: false },
     owners: { src: srcs.flatMap(x => x.gs.map(() => x.id)), dst: dsts.flatMap(x => x.gs.map(() => x.id)) },
   };
 }

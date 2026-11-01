@@ -54,7 +54,10 @@ test('caso 1: 42 × 65 → 60 × 40, Mk4', () => {
   direct.dests.forEach(d => close(d.got, 455));
   conserves(p, direct);
 
-  assert.equal(p.alternatives[0].key, 'doadora-1-sink', 'recomendada: menos peças entre as que enchem tudo');
+  // A doadora continua a melhor do agrupamento de hoje, mas o reagrupamento 6 × 455 → 6 × 10 liga direto, sem peça.
+  assert.equal(p.alternatives[0].key, 'r7x10:direto', 'recomendada: reagrupar em 6 linhas de 10 fundições');
+  assert.ok(p.alternatives[0].full);
+  assert.equal(p.alternatives.find(a => !a.regroup).key, 'doadora-1-sink', 'a melhor do agrupamento de hoje');
 });
 
 test('caso 2: 42 × 65 → 4 linhas de 440 = ligação direta', () => {
@@ -75,11 +78,17 @@ test('caso 2: 42 × 65 → 4 linhas de 440 = ligação direta', () => {
 });
 
 test('caso 3: caso 1 com 6 refinarias por linha', () => {
-  const p = L.computePlan({ ...base, srcCount: 42, srcRate: 65, dstCount: 60, dstRate: 40, srcPer: 6 });
+  const p = L.computePlan({ ...base, srcCount: 42, srcRate: 65, dstCount: 60, dstRate: 40, srcPer: 6, regroup: { src: false } });
   assert.equal(p.src.lines.length, 7);
   assert.equal(p.src.groups[0].lineRate, 390);
   assert.equal(p.collectMergers, 35);
-  const a = p.alternatives[0];
+  // Com a origem fixa em 7 × 390, o destino reagrupado em linhas de 9 liga direto e vira a recomendada; a melhor do
+  // agrupamento de hoje continua a doadora dupla.
+  const first = p.alternatives[0];
+  assert.equal(first.key, 'rbx9:direto');
+  assert.ok(first.full);
+  assert.equal(L.planFor(p, first).src, p.src);
+  const a = p.alternatives.find(x => !x.regroup);
   assert.equal(a.kind, 'donor');
   assert.equal(a.groups.length, 2);
   assert.deepEqual(a.groups.map(g => g.p).sort(), [2, 3]);
@@ -112,7 +121,7 @@ test('vários grupos: 3 × 600 + 1 × 300 em Mk5', () => {
 });
 
 test('origens diferentes: a linha menor cobre o destino pequeno e a grande vira doadora', () => {
-  const p = L.computePlan({ ...base, cap: 780, belt: 'Mk5', dstCount: 45, dstRate: 40, dstPer: 19,
+  const p = L.computePlan({ ...base, cap: 780, belt: 'Mk5', dstCount: 45, dstRate: 40, dstPer: 19, regroup: { dst: false },
     srcGroups: [{ mode: 'machines', count: 3, rate: 600 }, { mode: 'machines', count: 1, rate: 300 }] });
   assert.deepEqual(p.dst.lines.map(l => l.rate), [760, 760, 280]);
   const a = p.alternatives[0];
@@ -149,7 +158,7 @@ test('máquina acima da esteira fica sozinha e avisa', () => {
 });
 
 test('caso C: linhas de 120 alimentando 480', () => {
-  const p = L.computePlan({ ...base, srcCount: 8, srcRate: 120, dstCount: 2, dstRate: 480, srcPer: 1, dstPer: 1 });
+  const p = L.computePlan({ ...base, srcCount: 8, srcRate: 120, dstCount: 2, dstRate: 480, srcPer: 1, dstPer: 1, regroup: { src: false, dst: false } });
   const a = p.alternatives[0];
   assert.equal(a.key, 'juntar');
   assert.ok(a.full);
@@ -220,7 +229,7 @@ test('destino fracionado usa a taxa real por máquina nas linhas', () => {
 test('carvão: excesso de 3 linhas cobre a falta da quarta via overflow', () => {
   const p = L.computePlan({ ...base,
     srcGroups: [{ driver: 'total', total: 1440 }, { driver: 'machines', count: 1, nominal: 300, per: 1 }],
-    dstGroups: [{ driver: 'machines', count: 43, nominal: 40, per: 11 }] });
+    dstGroups: [{ driver: 'machines', count: 43, nominal: 40, per: 11 }], regroup: { dst: false } });
   assert.deepEqual(p.dst.lines.map(l => l.rate), [440, 440, 440, 400]);
   const a = p.alternatives[0];
   assert.equal(a.key, 'redistribuir');
@@ -236,7 +245,7 @@ test('carvão: excesso de 3 linhas cobre a falta da quarta via overflow', () => 
 // Cada cenário real que aparecer entra aqui: entradas como vêm do planner e o que a ferramenta tem que entregar.
 
 test('cenário: concreto 15 × 80 → 13,06 × 20 + 30,6 × 20, excesso pro sink sem represa', () => {
-  const input = { ...base, policy: 'sink',
+  const input = { ...base, policy: 'sink', regroup: { src: false },
     srcGroups: [{ driver: 'machines', count: 15, nominal: 80 }],
     dstGroups: [{ driver: 'machines', count: 13.06, nominal: 20 }, { driver: 'machines', count: 30.6, nominal: 20 }] };
   // Represando (padrão), a recomendada continua a redistribuição com represa.
@@ -374,7 +383,7 @@ test('idiomas: caso 1 em inglês e espanhol', () => {
   assert.equal(en.caseLabel, 'case B');
   assert.equal(en.tree, '1 splitter into 2, then 2 splitters into 3 (one on each output) = 6 parts');
   assert.equal(en.total, '2,730');
-  const es = inLang('es', () => L.computePlan(input).alternatives[0]);
+  const es = inLang('es', () => L.computePlan(input).alternatives.find(x => !x.regroup));
   assert.equal(es.title, 'Complemento con 1 donante, partes de más al sink');
   assert.equal(es.caseLabel, 'caso B');
 });
@@ -523,7 +532,7 @@ test('balancer no plano: caso 1 tem a alternativa 6→5 e a recomendada não mud
   a.sources.forEach(s => close(s.out, 400));
   conserves(p, a);
   assert.ok(a.designAlts.length > 1);
-  assert.equal(p.alternatives[0].key, 'doadora-1-sink');
+  assert.equal(p.alternatives.find(x => !x.regroup).key, 'doadora-1-sink');
 });
 
 test('balancer no plano: com blueprint 6→5 ele vira a recomendada', () => {
@@ -1580,4 +1589,50 @@ test('fluxo do modo fluido igual ao gravado', async () => {
     assert.deepEqual(p.alternatives.map(a => a.key), Object.keys(svgs));
     p.alternatives.forEach(a => assert.equal(flowSvg(p, a), svgs[a.key], `fluido ${a.key}`));
   }
+});
+
+// ---- Reagrupar: a ligação escolhe o agrupamento ----
+const REAL = {
+  ...base, srcGroups: [{ driver: 'machines', count: 42, nominal: 130, per: 10 }],
+  dstGroups: [{ driver: 'clock', count: 96, clock: 94.7917, nominal: 60 }],
+};
+
+test('reagrupar: caso real 42 × 130 → 96 × 57 com 10 por linha', () => {
+  const p = L.computePlan(REAL);
+  const a = p.alternatives[0];
+  assert.ok(a.key.startsWith('r3hx8:'), `primeira: ${a.key}`);
+  assert.ok(a.full);
+  assert.equal(a.regroup.shared, 6);
+  assert.equal(L.planFor(p, a).src.lines.length, 12);
+  assert.equal(L.planFor(p, a).dst.lines.length, 12);
+  assert.equal(a.caseLabel, L.t('caseModules', 7, 16));
+  close(a.regroup.exactClock, 94.7917);
+  assert.equal(L.planFor(p, p.alternatives.find(x => !x.regroup)), p, 'base: o próprio plano');
+  for (const x of p.alternatives) conserves(p, x);
+});
+
+test('reagrupar: só a melhor de cada agrupamento, no máximo 2 na lista', () => {
+  const p = L.computePlan(REAL);
+  const rs = p.alternatives.filter(a => a.regroup);
+  assert.ok(rs.length >= 1 && rs.length <= 2);
+  assert.equal(new Set(rs.map(a => a.regroup.key)).size, rs.length);
+});
+
+test('reagrupar: caso 3 no Balancer, por linha digitado fica fixo', () => {
+  const p = L.computePlan({ ...base, srcCount: 42, srcRate: 65, srcPer: 6, dstCount: 60, dstRate: 40, regroup: { src: false, dst: true } });
+  for (const a of p.alternatives) {
+    const q = L.planFor(p, a);
+    assert.equal(q.src.lines.length, 7, a.key);
+    q.src.lines.forEach(l => close(l.rate, 390));
+  }
+});
+
+test('reagrupar: fluido não reagrupa', () => {
+  const p = L.computePlan({ ...base, cap: 600, medium: 'fluid', srcCount: 10, srcRate: 120, dstCount: 30, dstRate: 40 });
+  assert.ok(!p.alternatives.some(a => a.regroup));
+});
+
+test('reagrupar: origem por total contínuo não reagrupa a origem', () => {
+  const p = L.computePlan({ ...base, srcGroups: [{ driver: 'total', total: 2000, per: 0 }], dstGroups: [{ driver: 'machines', count: 50, nominal: 40, per: 0 }] });
+  for (const a of p.alternatives) assert.equal(L.planFor(p, a).src, p.src, a.key);
 });

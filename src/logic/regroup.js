@@ -5,7 +5,8 @@
 import { EPS } from './belts.js';
 
 // Uma linha comprida a mais (de origem ou de destino) custa como 2 peças: é esteira que atravessa entre as etapas.
-export const LINE_COST = 2;
+// Linha de resto (menor que as outras) é só desempate: módulos iguais são mais fáceis de copiar.
+export const LINE_COST = 2, REST_COST = 0.1;
 const MAX = 4, MAX_LINES = 60;
 
 const r4 = v => Math.round(v * 1e4) / 1e4;
@@ -106,21 +107,21 @@ export function regroupCandidates(src, dst, cap, opts = {}) {
     if (dst) {
       const L = so.a !== null ? so.a * src.rate : Math.max(...S.lines.map(l => l.rate));
       const b0 = Math.floor(L / dst.rate + EPS);
-      for (const b of [b0, b0 + 1]) { const D = dstLines(dst, cap, b); if (D) dOpts.push(D); }
+      for (const b of [b0, b0 + 1]) { const D = dstLines(dst, cap, b); if (D) dOpts.push({ D, b }); }
       const E = dstLines(dst, cap, 0, S.lines.length);
-      if (E) dOpts.push(E);
-    } else dOpts.push(baseDst);
-    for (const D of dOpts) {
+      if (E) dOpts.push({ D: E, b: uniform(E) ? E.lines[0].machines : 'eq' });
+    } else dOpts.push({ D: baseDst, b: null });
+    for (const { D, b } of dOpts) {
       if (D.lines.length > maxLines) continue;
       const s = sig(S, D);
       if (seen.has(s)) continue;
       seen.add(s);
-      const b = dst ? (uniform(D) ? D.lines[0].machines : 'eq') : null;
       const restless = so.a !== null ? so.built.groups[0].rem === 0 : uniform(S);
       const L = so.a !== null ? so.a * src.rate : S.lines[0].rate;
       const exactClock = dst && restless && typeof b === 'number' && dst.nominal > 0 ? r4(100 * L / (b * dst.nominal)) : null;
       out.push({
         key: `r${so.tag}x${b ?? 'b'}`, src: S, dst: D, shared: so.shared, a: so.a, q: so.q, b, units: so.units, exactClock,
+        rest: [...S.lines, ...D.lines].filter(l => l.partial).length,
         score: [servedDirect(S, D), so.shared + LINE_COST * (S.lines.length + D.lines.length)],
       });
     }

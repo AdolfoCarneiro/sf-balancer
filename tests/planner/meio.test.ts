@@ -18,7 +18,7 @@ const comSobra = (): Factory => setCollect(exampleFactory(data), data, 's1', 'De
 test('meio: refinarias → fundições com a sobra coletada é o caso 1 do AGENTS.md, igual ao computePlan direto', () => {
   const f = comSobra(), flow = solveFactory(f, data);
   const me = meioFor(f, 'l1'); const p = meioPlan(me, f, flow, data);
-  const direct = computePlan({ cap: 480, policy: 'sink', excess: 'represar', conv: 'k-1', medium: 'item',
+  const direct = computePlan({ cap: 480, policy: 'sink', excess: 'represar', conv: 'k-1', medium: 'item', regroup: { src: false, dst: false },
     srcGroups: [{ driver: 'clock', count: 42, clock: 100, nominal: 65, per: 7 }],
     dstGroups: [{ driver: 'clock', count: 60, clock: 100, nominal: 40, per: 12 }] });
   assert.equal(p.supply, 2730); assert.equal(p.demand, 2400); assert.equal(p.policy, 'sink');

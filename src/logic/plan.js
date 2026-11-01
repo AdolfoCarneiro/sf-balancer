@@ -1,6 +1,7 @@
 // Geração, avaliação e escolha de planos do meio.
 import { t, fmt, srcTag } from '../i18n/index.js';
-import { EPS, buildLines, lineComp, manifoldPieces } from './belts.js';
+import { EPS, buildLines, lineComp, manifoldPieces, summarizeRates } from './belts.js';
+import { regroupCandidates, LINE_COST, REST_COST } from './regroup.js';
 import { isDirect, divisionOptions, junctionsFor } from './splitters.js';
 import { balancerCandidates, designPieces, bfKind, buildCost, designName } from './ranking.js';
 import { makeGraph, addNode, addEdge, simulate, connectMany, buildTree, buildBalancer } from './graph.js';
@@ -413,9 +414,10 @@ export function headerGroups(S, D, cap) {
 // Blueprint conta como uma peça: é só colar.
 // excess 'sink': entre as que enchem tudo, primeiro as que não represam nada no meio.
 function rankPlans(evaluated, excess = 'represar') {
-  // Balancer borboleta conta como mais peças, pelo mesmo critério de rankDesigns.
+  // Balancer borboleta conta como mais peças, pelo mesmo critério de rankDesigns. Reagrupada: + os Splitters da
+  // máquina dividida e as linhas compridas a mais que o agrupamento de hoje (extraCost).
   const cost = a => a.pieces.mergers + a.pieces.splitters + a.pieces.smart + a.pieces.blueprints + a.pieces.junctions
-    + (a.bal && bfKind(a.bal.design) ? buildCost(a.bal.design) - designPieces(a.bal.design) : 0);
+    + (a.bal && bfKind(a.bal.design) ? buildCost(a.bal.design) - designPieces(a.bal.design) : 0) + (a.extraCost || 0);
   const holds = a => (excess === 'sink' && a.full && a.midHeld > 0.05 ? 1 : 0);
   return evaluated.slice().sort((a, b) =>
     (b.full - a.full) || (b.served - a.served) * (a.full ? 0 : 1) || holds(a) - holds(b) || cost(a) - cost(b) || a.sinkRate - b.sinkRate);
@@ -433,6 +435,64 @@ function drainPlan(evaluated, cap) {
   return a.full ? a : null;
 }
 
+// O miolo de um agrupamento: gerar, avaliar, a versão sem represa e, dos designs de balancer, só o melhor vira
+// alternativa (os outros ficam para a comparação).
+function alternativesFor(src, dst, cap, policy, input, excess, fluid) {
+  const evaluated = generatePlans(src.lines, dst.lines, cap, policy, input.blueprints || [], fluid).map(p => evaluatePlan(p, cap));
+  const drained = fluid ? null : drainPlan(evaluated, cap);
+  if (drained) evaluated.push(drained);
+  const ranked = rankPlans(evaluated, excess);
+  const balAlts = ranked.filter(a => a.kind === 'balancer' && !a.drain);
+  if (balAlts.length) balAlts[0].designAlts = balAlts;
+  return ranked.filter(a => a.kind !== 'balancer' || a === balAlts[0] || a.drain);
+}
+
+// Um lado pode ser reagrupado quando é item sólido, todos os grupos têm máquinas (não total contínuo) com a mesma
+// taxa por máquina, e ela cabe na esteira. Devolve as máquinas juntas ({ N, rate, nominal, clock }) ou null.
+function regroupSide(built, allow, cap, fluid) {
+  const gs = built.groups;
+  if (!allow || fluid || !gs.length || gs.some(g => g.continuous || !(g.perMachine > 0))) return null;
+  const rate = gs[0].perMachine;
+  if (rate > cap + EPS || gs.some(g => Math.abs(g.perMachine - rate) > EPS)) return null;
+  return { N: gs.reduce((s, g) => s + g.N, 0), rate, nominal: gs[0].nominal, clock: gs[0].clock };
+}
+
+// Linhas compridas que a alternativa usa: as de origem que não sobram e todas as de destino.
+const linesUsed = (a, nSrc, nDst) => nSrc - a.leftovers.length + nDst;
+
+// As alternativas dos agrupamentos novos: a melhor de cada um, com o agrupamento dela (src, dst, peças de manifold)
+// e o custo a mais contra a primeira do agrupamento de hoje.
+function regroupAlts(src, dst, baseBest, cap, policy, input, excess, fluid, conv) {
+  const allow = input.regroup || {};
+  const S = regroupSide(src, allow.src !== false, cap, fluid), D = regroupSide(dst, allow.dst !== false, cap, fluid);
+  if (!S && !D) return [];
+  const ref = linesUsed(baseBest, src.lines.length, dst.lines.length);
+  const out = [];
+  for (const g of regroupCandidates(S, D, cap, { baseSrc: src, baseDst: dst })) {
+    const best = alternativesFor(g.src, g.dst, cap, policy, input, excess, fluid)[0];
+    if (!best) continue;
+    const rs = summarizeRates(g.src.lines);
+    const module = best.full && best.kind === 'direct' && g.a !== null && g.src.groups[0].rem === 0 && typeof g.b === 'number'
+      && g.dst.lines.every(l => l.machines === g.b);
+    const u = g.a === null ? 0 : g.q > 1 ? g.q * Math.floor(g.a) + 1 : g.a;
+    out.push({
+      ...best, key: `${g.key}:${best.key}`, title: t('planRegroup', rs, best.title),
+      caseLabel: module ? t('caseModules', u, g.q * g.b) : t('caseRegroup', rs, t('regroupDst', g.dst.lines.length, g.dst.lines[0].machines)),
+      src: g.src, dst: g.dst, collectMergers: manifoldPieces(g.src.lines, conv), distSplitters: manifoldPieces(g.dst.lines, conv),
+      regroup: { key: g.key, a: g.a, q: g.q, b: g.b, units: g.units, shared: g.shared, exactClock: g.exactClock },
+      extraCost: g.shared + LINE_COST * (linesUsed(best, g.src.lines.length, g.dst.lines.length) - ref) + REST_COST * g.rest,
+    });
+  }
+  return out;
+}
+
+// O plano como a alternativa o vê: a reagrupada tem as próprias linhas e peças de coleta e distribuição.
+export function planFor(p, a) {
+  return a && a.regroup ? { ...p, src: a.src, dst: a.dst, collectMergers: a.collectMergers, distSplitters: a.distSplitters } : p;
+}
+
+const MAX_REGROUP_ALTS = 2;
+
 // Plano completo a partir das entradas.
 // srcGroups/dstGroups: [{ driver: 'machines'|'clock'|'total', count, clock, nominal, total, per }].
 export function computePlan(input) {
@@ -447,14 +507,13 @@ export function computePlan(input) {
   const dst = buildLines(dstGroups, cap, t('sideDst'), fluid, { balance: true, mix: false });
   // O Awesome Sink não aceita fluido: no cano o excesso sempre represa.
   const excess = fluid ? 'represar' : input.excess === 'sink' ? 'sink' : 'represar';
-  const evaluated = generatePlans(src.lines, dst.lines, cap, policy, input.blueprints || [], fluid).map(p => evaluatePlan(p, cap));
-  const drained = fluid ? null : drainPlan(evaluated, cap);
-  if (drained) evaluated.push(drained);
-  const ranked = rankPlans(evaluated, excess);
-  // Dos designs de balancer, só o melhor vira alternativa; os outros ficam para a comparação.
-  const balAlts = ranked.filter(a => a.kind === 'balancer' && !a.drain);
-  const alternatives = ranked.filter(a => a.kind !== 'balancer' || a === balAlts[0] || a.drain);
-  if (balAlts.length) balAlts[0].designAlts = balAlts;
+  const baseAlts = alternativesFor(src, dst, cap, policy, input, excess, fluid);
+  // Das reagrupadas, só as 2 melhores entram na lista: mais que isso são variações quase iguais.
+  let nr = 0;
+  const alternatives = baseAlts.length
+    ? rankPlans([...baseAlts, ...regroupAlts(src, dst, baseAlts[0], cap, policy, input, excess, fluid, conv)], excess)
+      .filter(a => !a.regroup || ++nr <= MAX_REGROUP_ALTS)
+    : baseAlts;
   const supply = src.total, demand = dst.total;
 
   const warnings = [...src.warnings, ...dst.warnings];

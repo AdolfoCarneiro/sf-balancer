@@ -5,7 +5,7 @@ export { designFloors, L3D, PORT3D, layout3d, focus3d, byPiece3d, pieceText3d } 
 export { planFootprint, PLAN_GRID, designerSize, snapGrid, planCells, placeMark, defaultMark, defaultMarks, addMark, tapGesture, panView, zoomView, fitDistance } from './view.js';
 export { balancerCandidates, designPieces, designOut, rankDesigns, designWhy, designName } from './ranking.js';
 export { waterfill, makeGraph, addNode, addEdge, simulate, buildBalancer } from './graph.js';
-export { evaluatePlan, generatePlans, headerGroups, computePlan } from './plan.js';
+export { evaluatePlan, generatePlans, headerGroups, computePlan, planFor } from './plan.js';
 export { historyNew, historyPush, historyUndo, historyRedo, historyReplace } from './history.js';
 export { encodeShare, decodeShare, issueUrl } from './share.js';
 export { flowNet } from './flownet.js';
