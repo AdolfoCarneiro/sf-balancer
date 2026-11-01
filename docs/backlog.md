@@ -30,6 +30,15 @@ Ideias combinadas para seguir depois, de qualquer máquina. Nada aqui está plan
 
 - A "planta vista de cima": cada linha vira uma fileira de máquinas no tamanho real, com o comprimento do manifold, as fundações ocupadas e onde ficam o meio e o balancer. Sem receitas, partindo das linhas e grupos que a ferramenta já calcula. Não é editor livre da fábrica nem ligação de etapas em cadeia.
 
+## Ligação escolhe o agrupamento (projeto A feito em 2026-11-01)
+
+Spec [`2026-11-01-ligacao-agrupamento-design.md`](superpowers/specs/2026-11-01-ligacao-agrupamento-design.md). Próximos:
+
+- **Projeto B: fileira é posição, linha é da ligação.** Hoje o "Por linha" e o "Fecha a cada N" da etapa decidem as linhas, e a ligação reagrupada só explica a montagem no modal. O B separa: a fileira vira só onde as máquinas ficam, a tela da etapa desenha os cortes e o Splitter da máquina dividida que a ligação escolheu, e "arrumar as fileiras pelas linhas" num clique. Quando entrar, a Fábrica pode tirar o `regroupRank: 'base-first'` e a Planta não precisa mais espalhar esteiras (`spread`).
+- Sugerir trocar o tier (ex.: Mk5 deixaria 4 refinarias = 520 → 9 de plástico).
+- Desenhar o Splitter da máquina dividida no diagrama do fluxo (hoje só conta e explica).
+- Reagrupar meios com vários blocos do mesmo lado (hoje só o base).
+
 ## App único (feito em 2026-10-29)
 
 Fábrica e Balancer viraram um app só (`src/shell/`): a aba troca sem recarregar e as duas páginas guardam o estado. Próximos passos possíveis, sem compromisso:

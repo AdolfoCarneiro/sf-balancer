@@ -186,3 +186,12 @@ Nomes de funções e arquivos, onde exatamente a nota rápida mora, a forma do c
 o texto exato nos três idiomas, como o mapa da Fábrica liga as linhas novas às portas dos blocos (o bloco não sabe do
 agrupamento novo até o projeto B: o mapa pode ancorar as linhas do agrupamento na porta do bloco como hoje faz com as
 linhas que o `buildLines` dá).
+
+## O que mudou na implementação (2026-11-01)
+
+- Só as **2** melhores reagrupadas entram na lista (4 eram variações quase iguais).
+- **Fábrica com `base-first`:** até o projeto B, o agrupamento de hoje que já enche tudo continua o recomendado; o
+  reagrupado lidera só quando o de hoje não dá conta (o caso real). Sem isso, a fábrica de exemplo desenhava 6 esteiras
+  em 5 fileiras e cruzava esteira na Planta. No Balancer o ranking é livre (caso 1 recomenda `r7x10:direto`).
+- Desempate de 0,1 por linha de resto; `served` comparado com tolerância (a simulação dava 5.459,9999 contra 5.460 e um
+  balancer de 156 peças ganhava da ligação direta).
