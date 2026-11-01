@@ -365,6 +365,7 @@ export default {
   plBpMap: 'No mapa',
   plInspector: 'Detalhes',
   plFeeds: (a, b) => `${a} → ${b}`,
+  plRegroupSteps: 'Como montar o agrupamento', plRegroupApply: (b, c) => `Pôr ${b} a ${c}%`,
   plSupply: 'Oferta', plDemand: 'Demanda', plLeftover: 'Sobra', plShortage: 'Falta', plPieces: 'Peças',
   plMeioTooLarge: (s, d) => `Grande demais para planejar aqui (${s} × ${d} linhas)`,
   plMeioCalc: 'calculando…', plMeioAlts: 'Montagem', plMeioAltPieces: (s, m, k) => `${s} Splitter · ${m} Merger · ${k} Awesome Sink`,

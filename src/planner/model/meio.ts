@@ -18,15 +18,18 @@ export interface MeioGroup { driver: 'clock'; count: number; clock: number; nomi
 export interface MeioInput {
   srcGroups: MeioGroup[]; dstGroups: MeioGroup[]; cap: number; tier: string; medium: 'item' | 'fluid';
   policy: Policy; excess: 'represar'; conv: 'k-1'; owners: { src: StageId[]; dst: StageId[] };
-  // Que lados o computePlan pode reagrupar.
-  regroup: { src: boolean; dst: boolean };
+  // Que lados o computePlan pode reagrupar; base-first: o agrupamento de hoje que já enche tudo fica primeiro.
+  regroup: { src: boolean; dst: boolean }; regroupRank: 'base-first';
 }
 
 // Só o que o planner lê do resultado do computePlan.
 export interface PlanLine { machines: number; rate: number; partial: boolean; comp: { gi: number; count?: number; rate: number; total?: boolean }[] }
+// Alternativa de um agrupamento novo (regroup.js): as próprias linhas e o agrupamento.
+export interface RegroupInfo { key: string; a: number | null; q: number; b: number | 'eq' | null; units: number; shared: number; exactClock: number | null }
 export interface PlanAlt {
   key: string; title: string; caseLabel: string; sinkRate: number; warnings: string[];
   pieces: { mergers: number; splitters: number; smart: number; blueprints: number; junctions: number; sinkBelts: number };
+  src?: { lines: PlanLine[] }; dst?: { lines: PlanLine[] }; regroup?: RegroupInfo;
 }
 export interface Plan {
   cap: number; policy: Policy; fluid: boolean; supply: number; demand: number;
@@ -185,7 +188,8 @@ export function meioInput(meio: Meio, f: Factory, flow: FlowResult, d: GameData)
   return {
     srcGroups: srcs.flatMap(x => x.gs), dstGroups: dsts.flatMap(x => x.gs),
     cap, tier, medium: it.fluid ? 'fluid' : 'item', policy, excess: 'represar', conv: 'k-1',
-    regroup: { src: false, dst: false },
+    // Um bloco só de cada lado: as linhas novas são dele (máquinas de blocos diferentes não se misturam numa linha).
+    regroup: { src: meio.producers.length === 1, dst: consumers.length === 1 }, regroupRank: 'base-first',
     owners: { src: srcs.flatMap(x => x.gs.map(() => x.id)), dst: dsts.flatMap(x => x.gs.map(() => x.id)) },
   };
 }
@@ -216,10 +220,12 @@ export function chosenAlt(plan: Plan, chosen: string | undefined): string | null
 
 // Peças de uma montagem: as da geometria (o que o mapa desenha, com a cascata e os sinks da sobra); sem geometria,
 // as contas do plano.
+// Reagrupada: + os Splitters da máquina dividida (ficam na coleta, mas a montagem pede).
 export function altPieces(a: PlanAlt | undefined, geo?: MeioGeo | null): PieceCount {
-  if (geo && !geo.tooLarge) return countPieces(geo);
+  const shared = a?.regroup?.shared ?? 0;
+  if (geo && !geo.tooLarge) { const c = countPieces(geo); return { ...c, splitters: c.splitters + shared }; }
   return {
-    splitters: a?.pieces.splitters ?? 0, mergers: a?.pieces.mergers ?? 0, smart: a?.pieces.smart ?? 0,
+    splitters: (a?.pieces.splitters ?? 0) + shared, mergers: a?.pieces.mergers ?? 0, smart: a?.pieces.smart ?? 0,
     sinks: a && a.sinkRate > E ? 1 : 0, junctions: a?.pieces.junctions ?? 0,
   };
 }
@@ -236,6 +242,10 @@ export function meioSummary(plan: Plan, key?: string, geos?: Record<string, Meio
   };
 }
 
+// As linhas de um lado como a alternativa as vê (a reagrupada tem as próprias).
+export const altLines = (plan: Pick<Plan, 'src' | 'dst'>, a: PlanAlt | undefined, side: 'src' | 'dst'): PlanLine[] =>
+  (a?.[side] ?? plan[side]).lines;
+
 // plan: com os donos dos grupos (meioPlan); sem ele, um grupo por bloco.
 export const lineOwner = (meio: Meio, side: 'src' | 'dst', line: PlanLine, plan?: Pick<Plan, 'owners'>): StageId =>
   (plan?.owners?.[side] ?? (side === 'src' ? meio.producers : meio.consumers))[line.comp[0].gi];
@@ -249,7 +259,7 @@ export function meioHash(meio: Meio, f: Factory, flow: FlowResult, d: GameData, 
   return '#s=' + encodeShare({
     item: d.items[meio.item].name, src: inp.srcGroups.map(row), dst: inp.dstGroups.map(row),
     medium: inp.medium, ...(fluid ? { pipe: inp.tier } : { belt: inp.tier }),
-    policy: inp.policy, excess: inp.excess, conv: inp.conv, lang: 'en',
+    policy: inp.policy, excess: inp.excess, conv: inp.conv, lang: 'en', regroup: true,
     ...(selectedKey ? { selectedKey } : {}),
   });
 }

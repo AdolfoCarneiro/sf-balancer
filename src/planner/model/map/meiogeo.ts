@@ -2,7 +2,7 @@
 import { flowNet } from '../../../logic/flownet.js';
 import { flowLayout } from '../../../logic/flowlayout.js';
 import { designFloors } from '../../../logic/layout3d.js';
-import { lineOwner, type Meio, type Plan, type PlanLine } from '../meio.ts';
+import { altLines, lineOwner, type Meio, type Plan, type PlanAlt } from '../meio.ts';
 import type { Item } from '../types.ts';
 import { JUNCTION, PIECE, PIECE_GAP, SINK } from './sizes.ts';
 import { clean, route, type Anchor, type BeltPath, type BeltRole, type MeioGeo, type Piece, type PieceKind, type Pt } from './geo.ts';
@@ -34,10 +34,11 @@ function path(a: End, b: End): Pt[] {
 // gap: vão entre peças ligadas (Chain.mapGap); a grade anda de PIECE + gap.
 export function meioGeo(meio: Meio, plan: Plan, altKey: string, item: Item, gap = PIECE_GAP): MeioGeo {
   const fluid = item.fluid;
-  const owner = (side: 'src' | 'dst', id: number) => lineOwner(meio, side, (side === 'src' ? plan.src : plan.dst).lines[id] as PlanLine, plan);
   if (plan.tooLarge) return { w: 16, h: 8, pieces: [], belts: [], ins: [], outs: [], estimate: fluid, floors: 1, tooLarge: true };
   const alts = plan.alternatives as unknown as FullAlt[];
   const a = alts.find(x => x.key === altKey) ?? alts[0];
+  // A reagrupada tem as próprias linhas; o dono é o mesmo bloco do lado (um bloco só, quando reagrupa).
+  const owner = (side: 'src' | 'dst', id: number) => lineOwner(meio, side, altLines(plan, a as unknown as PlanAlt, side)[id], plan);
   const design = a.view.bal?.design;
   const floors = design?.kind === 'butterfly-loop' ? (designFloors(design as never) as { floors: number } | null)?.floors ?? 1 : 1;
   const geo = a.headers ? headerGeo(a, plan, item, owner, gap)

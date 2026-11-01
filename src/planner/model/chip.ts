@@ -2,7 +2,7 @@
 // alguma consumidora fica com falta. Puro; o texto ("6 → 8", "direto", "3 → 4 + sink", "cano 2 → 6") vem das chaves de i18n
 // na tela.
 import type { Factory, GameData, ItemId } from './types.ts';
-import { chosenAlt, type Meio } from './meio.ts';
+import { altLines, chosenAlt, type Meio } from './meio.ts';
 import type { MeioResult } from './meioresult.ts';
 import { EPS, type FlowResult } from './solve.ts';
 
@@ -32,5 +32,7 @@ export function chipLabel(meio: Meio, result: MeioResult | null | undefined, alt
   }
   const short = meio.consumers.some(id => (flow.blocks[id]?.ins ?? []).some(p => p.item === meio.item && p.deficit > EPS));
   const plan = result?.plan;
-  return { kind: kindOf(result, meio, alts, d), item: meio.item, rate, nS: plan?.src.lines.length ?? 0, nD: plan?.dst.lines.length ?? 0, short };
+  // As linhas da montagem escolhida (a reagrupada tem as próprias).
+  const a = plan ? plan.alternatives.find(x => x.key === chosenAlt(plan, alts && Object.hasOwn(alts, meio.id) ? alts[meio.id] : undefined)) : undefined;
+  return { kind: kindOf(result, meio, alts, d), item: meio.item, rate, nS: plan ? altLines(plan, a, 'src').length : 0, nD: plan ? altLines(plan, a, 'dst').length : 0, short };
 }

@@ -4,7 +4,9 @@ import { dstTag, srcTag, t } from '../../i18n/index.js';
 import { flowHasLoop, flowSvg } from '../../balancer/flow.js';
 import { designKey } from '../../balancer/balancerSvg.js';
 import type { Lang } from '../../shell/site.ts';
-import { meioInput, meioPlan, meioUrl, type Meio } from './meio.ts';
+import { meioInput, meioPlan, meioUrl, planMeio, type Meio, type RegroupInfo } from './meio.ts';
+import { clockHint, planFor, regroupSteps } from '../../logic/index.js';
+import { hasRows } from './types.ts';
 import type { FlowResult } from './solve.ts';
 import type { Factory, GameData } from './types.ts';
 
@@ -17,14 +19,19 @@ export interface Bench {
     inUse: string; view: string; style: 'normal' | 'butterfly';
   };
 }
-export interface FlowView { title: string; svg: string; loop: boolean; fluid: boolean; benches: Bench[]; warnings: string[] }
+// steps: a coleta e a distribuição da montagem reagrupada (vazio nas outras); clock: o clock do bloco de destino que faz
+// cada linha fechar exato (null quando não vale a sugestão).
+export interface FlowView {
+  title: string; svg: string; loop: boolean; fluid: boolean; benches: Bench[]; warnings: string[];
+  steps: string[]; clock: { block: string; exact: number } | null;
+}
 
 // Só o que este módulo lê do computePlan completo (o Plan do planner é a versão leve).
 interface Line { id: number; rate: number }
 interface Design { kind: string; N: number; M: number; rates: number[] }
 interface Group { mode: 'direct' | 'loop' | 'sink'; p: number; n: number; donor: Line; members: Line[] }
 interface FullAlt {
-  key: string; caseLabel: string; warnings: string[];
+  key: string; caseLabel: string; warnings: string[]; regroup?: RegroupInfo;
   view: { bal?: { design: Design }; groups: { gr: Group }[] };
   bal?: { inputs: Line[] }; feeds: { dst: Line }[];
 }
@@ -65,16 +72,22 @@ function benchesOf(a: FullAlt, cap: number, belt: string): Bench[] {
 export function flowView(meio: Meio, f: Factory, flow: FlowResult, d: GameData, altKey: string): FlowView {
   const p = meioPlan(meio, f, flow, d) as unknown as FullPlan;
   const a = p.alternatives.find(x => x.key === altKey) ?? p.alternatives[0];
-  const warnings = [...p.warnings.map(w => w.text), ...(a?.warnings ?? [])];
+  const warnings = [...(planFor(p, a) as FullPlan).warnings.map(w => w.text), ...(a?.warnings ?? [])];
   if (!a) {
     const label = p.unbounded ? t('plUnbounded') : d.items[meio.item]?.name ?? meio.item;
-    return { title: t('plLigTitle', label), svg: '', loop: false, fluid: p.fluid, benches: [], warnings };
+    return { title: t('plLigTitle', label), svg: '', loop: false, fluid: p.fluid, benches: [], warnings, steps: [], clock: null };
   }
+  const rs = regroupSteps(p, a) as { src: string | null; dst: string | null };
+  const steps = [rs.src, rs.dst].filter((x): x is string => !!x);
+  // O clock sugerido vale para o bloco de destino (receita ou gerador), comparado ao clock dele.
+  const dstId = planMeio(meio, f).consumers[0], db = dstId ? f.blocks.find(b => b.id === dstId) : undefined;
+  const exact = a.regroup && db && hasRows(db) ? clockHint(a.regroup.exactClock, db.clock ?? 100) : null;
+  const clock = exact !== null && dstId ? { block: dstId, exact } : null;
   const benches = p.fluid ? [] : benchesOf(a, p.cap, meioInput(meio, f, flow, d).tier);
   const bal = a.view.bal?.design;
   return {
     title: t('plLigTitle', bal ? `balancer ${bal.N}→${bal.M}` : a.caseLabel),
-    svg: flowSvg(p, a), loop: !p.fluid && flowHasLoop(a), fluid: p.fluid, benches, warnings,
+    svg: flowSvg(p, a), loop: !p.fluid && flowHasLoop(a), fluid: p.fluid, benches, warnings, steps, clock,
   };
 }
 

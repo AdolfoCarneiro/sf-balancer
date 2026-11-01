@@ -489,9 +489,12 @@ function regroupAlts(src, dst, baseBest, cap, policy, input, excess, fluid, conv
   return out;
 }
 
-// O plano como a alternativa o vê: a reagrupada tem as próprias linhas e peças de coleta e distribuição.
+// O plano como a alternativa o vê: a reagrupada tem as próprias linhas e peças de coleta e distribuição, e os avisos
+// do lado que ela reagrupou não valem para ela.
 export function planFor(p, a) {
-  return a && a.regroup ? { ...p, src: a.src, dst: a.dst, collectMergers: a.collectMergers, distSplitters: a.distSplitters } : p;
+  if (!a || !a.regroup) return p;
+  const off = new Set([a.regroup.a !== null && 'src', a.regroup.b !== null && 'dst'].filter(Boolean));
+  return { ...p, src: a.src, dst: a.dst, collectMergers: a.collectMergers, distSplitters: a.distSplitters, warnings: p.warnings.filter(w => !off.has(w.side)) };
 }
 
 const MAX_REGROUP_ALTS = 2;
@@ -513,13 +516,19 @@ export function computePlan(input) {
   const baseAlts = alternativesFor(src, dst, cap, policy, input, excess, fluid);
   // Das reagrupadas, só as 2 melhores entram na lista: mais que isso são variações quase iguais.
   let nr = 0;
-  const alternatives = baseAlts.length
+  let alternatives = baseAlts.length
     ? rankPlans([...baseAlts, ...regroupAlts(src, dst, baseAlts[0], cap, policy, input, excess, fluid, conv)], excess)
       .filter(a => !a.regroup || ++nr <= MAX_REGROUP_ALTS)
     : baseAlts;
+  // base-first (Fábrica): as fileiras dos blocos ainda desenham as linhas de hoje (a etapa não lê as linhas da ligação),
+  // então o agrupamento de hoje que já enche tudo continua a recomendada; o reagrupado fica como opção e só lidera
+  // quando o de hoje não dá conta.
+  const bb = baseAlts[0];
+  if (input.regroupRank === 'base-first' && bb && bb.full) alternatives = [bb, ...alternatives.filter(a => a !== bb)];
   const supply = src.total, demand = dst.total;
 
-  const warnings = [...src.warnings, ...dst.warnings];
+  // side: de que lado vem o aviso (uma alternativa reagrupada naquele lado não tem esse problema).
+  const warnings = [...src.warnings.map(w => ({ ...w, side: 'src' })), ...dst.warnings.map(w => ({ ...w, side: 'dst' }))];
   if (demand > supply + EPS) {
     const one = dst.groups.length === 1 && !dst.groups[0].continuous ? dst.groups[0] : null;
     warnings.push({ level: 'bad', text: t('warnDemand', fmt(demand), fmt(supply), one ? fmt(supply / one.nominal, 2) : null) });
@@ -527,9 +536,9 @@ export function computePlan(input) {
   const mixed = l => l.partial && l.comp && l.comp.length && !l.comp[0].total;
   const mixedList = ls => ls.map(l => `${lineComp(l)} = ${fmt(l.rate)}/min`).join('; ');
   const srcMixed = src.lines.filter(mixed);
-  if (srcMixed.length) warnings.push({ level: 'warn', text: t('warnCollectMixed', srcMixed.length, mixedList(srcMixed)) });
+  if (srcMixed.length) warnings.push({ level: 'warn', side: 'src', text: t('warnCollectMixed', srcMixed.length, mixedList(srcMixed)) });
   const dstMixed = dst.lines.filter(mixed);
-  if (dstMixed.length) warnings.push({ level: 'warn', text: t('warnDistMixed', dstMixed.length, mixedList(dstMixed)) });
+  if (dstMixed.length) warnings.push({ level: 'warn', side: 'dst', text: t('warnDistMixed', dstMixed.length, mixedList(dstMixed)) });
 
   return {
     input, cap, conv, policy, excess, fluid, src, dst, supply, demand, alternatives, warnings,

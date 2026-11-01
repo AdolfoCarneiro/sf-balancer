@@ -55,6 +55,12 @@ export function LigacaoModal({ meio, result, factory: f, flow, data, lang, dispa
   useLayoutEffect(() => { if (bench) benchEl.current?.querySelector<HTMLElement>('.ponder')?.focus(); }, [bench]);
 
   const close = () => dlg.current?.close();
+  // O clock que fecha cada linha exato: no bloco de destino (gerador pelo setGenerator), um passo do desfazer.
+  const applyClock = (c: { block: string; exact: number }) => {
+    const b = f.blocks.find(x => x.id === c.block);
+    if (b?.kind === 'generator') dispatch({ type: 'setGenerator', id: c.block, clock: c.exact });
+    else if (b?.kind === 'recipe') dispatch({ type: 'setClock', id: c.block, clock: c.exact });
+  };
   const build = (i: number) => { setBenchIdx(i); setBuilding(true); };
   // O bloco do balancer (ou da doadora) no desenho abre o passo a passo dele, como na página Balancer.
   const openBlock = (e: SyntheticEvent) => {
@@ -129,6 +135,18 @@ export function LigacaoModal({ meio, result, factory: f, flow, data, lang, dispa
                 {sum.pieces.junctions > 0 && <li><span>Pipeline Junction</span><b>{fmt(sum.pieces.junctions)}</b></li>}
               </ul>
             </>
+          )}
+          {view && view.steps.length > 0 && (
+            <>
+              <h3 className="pl-insp-h">{t('plRegroupSteps')}</h3>
+              <ol className="pl-rsteps">{view.steps.map((s, i) => <li key={i}>{s}</li>)}</ol>
+            </>
+          )}
+          {view?.clock && (
+            <div className="pl-rclock">
+              <p className="pl-note">{t('regroupClock', fmt(view.clock.exact, 4))}</p>
+              <button type="button" className="pl-btn" onClick={() => applyClock(view.clock!)}>{t('plRegroupApply', nameOf(view.clock.block), fmt(view.clock.exact, 4))}</button>
+            </div>
           )}
           <h3 className="pl-insp-h">{t('plLigLinks')}</h3>
           <ul className="pl-lig-links">

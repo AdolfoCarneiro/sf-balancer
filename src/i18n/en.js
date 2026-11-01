@@ -365,6 +365,7 @@ export default {
   plBpMap: 'On the map',
   plInspector: 'Details',
   plFeeds: (a, b) => `${a} → ${b}`,
+  plRegroupSteps: 'How to build the grouping', plRegroupApply: (b, c) => `Set ${b} to ${c}%`,
   plSupply: 'Supply', plDemand: 'Demand', plLeftover: 'Surplus', plShortage: 'Short', plPieces: 'Pieces',
   plMeioTooLarge: (s, d) => `Too large to plan here (${s} × ${d} lines)`,
   plMeioCalc: 'calculating…', plMeioAlts: 'Layout', plMeioAltPieces: (s, m, k) => `${s} Splitter · ${m} Merger · ${k} Awesome Sink`,

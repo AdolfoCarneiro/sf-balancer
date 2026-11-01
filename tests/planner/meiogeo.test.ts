@@ -39,8 +39,9 @@ function assertInside(g: MeioGeo) {
 
 test('exemplo l1 (6×455 → 5×480, caso B): peças 4×4, entradas e saídas nas bordas', () => {
   const m = meioDoExemplo('l1');
-  const a = m.plan.alternatives[0];
-  const g = geoOf(m);
+  // A melhor do agrupamento de hoje (a primeira é a reagrupada 6 × 455 → 6 × 10, sem peças).
+  const a = m.plan.alternatives.find(x => !(x as { regroup?: unknown }).regroup)!;
+  const g = geoOf(m, a.key);
   assert.equal(g.ins.length, 6); assert.equal(g.outs.filter(o => !o.extra).length, 5);
   assert.ok(g.pieces.every(p => (p.kind === 'sink' ? p.w === 16 && p.h === 13 : p.w === 4 && p.h === 4)));
   assertInside(g);
@@ -58,7 +59,7 @@ test('exemplo l1 (6×455 → 5×480, caso B): peças 4×4, entradas e saídas na
 
 test('cada montagem do plano gera geometria diferente quando as peças diferem', () => {
   const m = meioDoExemplo('l1');
-  const [a0, a1] = m.plan.alternatives;
+  const [a0, a1] = m.plan.alternatives.filter(x => !(x as { regroup?: unknown }).regroup);
   assert.notDeepEqual(a0.pieces, a1.pieces);
   const g0 = geoOf(m, a0.key), g1 = geoOf(m, a1.key);
   assert.notDeepEqual(g0.pieces, g1.pieces);
@@ -67,7 +68,7 @@ test('cada montagem do plano gera geometria diferente quando as peças diferem',
   assert.ok(g1.belts.some(b => b.role === 'loop'));
   assertInside(g1);
   // Montagem que não existe: a primeira.
-  assert.deepEqual(geoOf(m, 'nao-existe'), g0);
+  assert.deepEqual(geoOf(m, 'nao-existe'), geoOf(m, m.plan.alternatives[0].key));
 });
 
 test('sobra de várias esteiras vira 1 Merger em cascata + 1 sink (política sink)', () => {

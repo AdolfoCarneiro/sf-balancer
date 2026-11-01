@@ -1670,3 +1670,12 @@ test('reagrupar: destino a 95% pede 1/min a mais por linha e mesmo assim a liga�
   close(a.served, 5460);
   close(a.regroup.exactClock, 94.7917);
 });
+
+test('reagrupar: com base-first, o agrupamento de hoje que já enche tudo continua em primeiro', () => {
+  const p = L.computePlan({ ...base, srcCount: 42, srcRate: 65, dstCount: 60, dstRate: 40, regroupRank: 'base-first' });
+  assert.equal(p.alternatives[0].key, 'doadora-1-sink');
+  assert.ok(p.alternatives.some(a => a.key === 'r7x10:direto'), 'o reagrupado continua como opção');
+  // Quando o de hoje não enche, o reagrupado ganha mesmo assim.
+  const q = L.computePlan({ ...REAL, regroupRank: 'base-first' });
+  assert.ok(q.alternatives[0].key.startsWith('r3hx8:'), q.alternatives[0].key);
+});

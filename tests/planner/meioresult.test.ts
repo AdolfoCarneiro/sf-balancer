@@ -26,8 +26,11 @@ test('meioResult: plano leve clonável e uma geometria por montagem', () => {
   assert.equal(r.id, meioDoExemplo('l1').id);
   assert.equal(r.key, cacheKey(meioDoExemplo('l1'), ex, fx, data, 'pt'));
   // Só os campos declarados: nada de g/view/sim.
-  const a = r.plan.alternatives[0] as unknown as Record<string, unknown>;
+  const a = r.plan.alternatives.find(x => !x.regroup) as unknown as Record<string, unknown>;
   assert.deepEqual(Object.keys(a).sort(), ['caseLabel', 'key', 'pieces', 'sinkRate', 'title', 'warnings']);
+  // A reagrupada leva também as próprias linhas e o agrupamento.
+  const rg = r.plan.alternatives.find(x => x.regroup) as unknown as Record<string, unknown>;
+  assert.deepEqual(Object.keys(rg).sort(), ['caseLabel', 'dst', 'key', 'pieces', 'regroup', 'sinkRate', 'src', 'title', 'warnings']);
   assert.equal(r.plan.supply, 2730); assert.equal(r.plan.demand, 2400);
   assert.deepEqual(litePlan(r.plan), r.plan);
 });

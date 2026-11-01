@@ -240,6 +240,14 @@ export function buildScene(f: Factory, data: GameData, places: Record<StageId, M
     list.forEach((p, k) => { if (!first.has(key(p.rate))) first.set(key(p.rate), k); });
     return list.map((p, k) => ({ p, k })).sort((u, v) => first.get(key(u.p.rate))! - first.get(key(v.p.rate))! || u.k - v.k).map(x => x.p);
   };
+  // Portas do bloco (n) e pontas da ligação (m) em número diferente, como numa montagem reagrupada (até a etapa
+  // desenhar as linhas da ligação): uma esteira por par [porta, ponta, em quantas a porta se divide], cada porta e cada
+  // ponta com pelo menos uma, em ordem. Mesmo número: uma para uma, como sempre.
+  const spread = (n: number, m: number): [number, number, number][] => {
+    const k = n && m ? Math.max(n, m) : 0, pairs: [number, number][] = [];
+    for (let i = 0; i < k; i++) pairs.push([Math.floor(i * n / k), Math.floor(i * m / k)]);
+    return pairs.map(([a, b]) => [a, b, pairs.filter(x => x[0] === a).length]);
+  };
   // Marcador tem uma porta por item: todas as linhas do meio saem (ou chegam) nela.
   const nth = <T>(xs: T[], k: number, marker: boolean) => (marker ? xs[Math.min(k, xs.length - 1)] : xs[k]);
   const fluid = (item: string) => data.items[item]?.fluid ?? false;
@@ -253,11 +261,19 @@ export function buildScene(f: Factory, data: GameData, places: Record<StageId, M
       const b = byId.get(id);
       if (!b) continue;
       const from = ports(b, 'outs', m.item), to = byRow(geo.ins, id);
-      const n = b.marker && from.length ? to.length : Math.min(from.length, to.length);
-      for (let k = 0; k < n; k++) {
-        const src = nth(from, k, b.marker);
-        const pts = clean([...src.path, ...link(src.at, src.dir, mw(to[k]), DIR[sm.rot], [b.rect, sm.rect])]);
-        belts.push({ pts, item: m.item, rate: b.marker ? src.rate / n : src.rate, role: 'main', fluid: fluid(m.item) });
+      if (b.marker) {
+        const n = from.length ? to.length : 0;
+        for (let k = 0; k < n; k++) {
+          const src = nth(from, k, true);
+          const pts = clean([...src.path, ...link(src.at, src.dir, mw(to[k]), DIR[sm.rot], [b.rect, sm.rect])]);
+          belts.push({ pts, item: m.item, rate: src.rate / n, role: 'main', fluid: fluid(m.item) });
+        }
+        continue;
+      }
+      for (const [i, j, share] of spread(from.length, to.length)) {
+        const src = from[i];
+        const pts = clean([...src.path, ...link(src.at, src.dir, mw(to[j]), DIR[sm.rot], [b.rect, sm.rect])]);
+        belts.push({ pts, item: m.item, rate: src.rate / share, role: 'main', fluid: fluid(m.item) });
       }
     }
     // Blocos de sobra recebem as linhas extras, repartidas entre eles.
@@ -277,9 +293,9 @@ export function buildScene(f: Factory, data: GameData, places: Record<StageId, M
         continue;
       }
       const from = byRow(geo.outs, id), to = ports(b, 'ins', m.item);
-      for (let k = 0; k < Math.min(from.length, to.length); k++) {
-        const pts = clean([...link(mw(from[k]), DIR[sm.rot], to[k].at, neg(to[k].dir), [sm.rect, b.rect], RAW_STUB + LEAD), ...[...to[k].path].reverse()]);
-        belts.push({ pts, item: m.item, rate: to[k].rate, role: 'main', fluid: fluid(m.item) });
+      for (const [j, i, share] of spread(to.length, from.length)) {
+        const pts = clean([...link(mw(from[i]), DIR[sm.rot], to[j].at, neg(to[j].dir), [sm.rect, b.rect], RAW_STUB + LEAD), ...[...to[j].path].reverse()]);
+        belts.push({ pts, item: m.item, rate: to[j].rate / share, role: 'main', fluid: fluid(m.item) });
       }
     }
   });

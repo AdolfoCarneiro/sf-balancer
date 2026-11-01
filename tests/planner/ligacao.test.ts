@@ -20,7 +20,7 @@ const meioDoExemplo = (linkId: string) => meioFor(f, linkId);
 type FullAlt = { key: string; caseLabel: string; view: { bal?: { design: { N: number; M: number } } }; groups: unknown[] };
 const fullAlts = () => (meioPlan(meioDoExemplo('l1'), f, flow, data) as unknown as { alternatives: FullAlt[] }).alternatives;
 const altComBalancer = fullAlts().find(a => a.view.bal)!.key;
-const altSemBalancer = fullAlts().find(a => !a.view.bal)!;
+const altSemBalancer = fullAlts().find(a => !a.view.bal && a.groups.length > 0)!;
 
 test('flowView da ligação de ferro do exemplo: SVG, título e balancer para o passo a passo', () => {
   const v = flowView(meioDoExemplo('l1'), f, flow, data, altComBalancer);
