@@ -2,7 +2,7 @@
 // balancer (ou a doadora dividida) e as peças de cada trecho.
 import { Fragment, memo, type CSSProperties, type KeyboardEvent, type MouseEvent } from 'react';
 import { t, srcTag, dstTag, fmt } from '../i18n/index.js';
-import { sizeParts, lineComp, summarizeRates, describeTree, balancerCandidates, rankDesigns, designPieces, designName } from '../logic/index.js';
+import { sizeParts, lineComp, summarizeRates, describeTree, balancerCandidates, rankDesigns, designPieces, designName, planFor, regroupSteps, clockHint } from '../logic/index.js';
 import { cap1 } from './balancerSvg.js';
 import { flowSvg, flowHasLoop, flowLegend, treeSvg } from './flow.js';
 import { Tip } from './help.tsx';
@@ -15,7 +15,8 @@ export type Alt = any;
 type Line = { id: number };
 export const O = (l: Line) => srcTag(l.id) as string;
 export const Dn = (l: Line) => dstTag(l.id) as string;
-const planCost = (a: Alt) => a.pieces.mergers + a.pieces.splitters + a.pieces.smart + a.pieces.blueprints + a.pieces.junctions;
+// Reagrupada: + os Splitters da máquina dividida (peças da coleta, que a montagem pede).
+const planCost = (a: Alt) => a.pieces.mergers + a.pieces.splitters + a.pieces.smart + a.pieces.blueprints + a.pieces.junctions + (a.regroup?.shared ?? 0);
 export const tierLabel = (input: { medium: string; belt: string }, cap: number) => (input.medium === 'fluid' ? t('pipeOpt', input.belt, fmt(cap)) : `${input.belt}, ${fmt(cap)}/min`);
 const Html = ({ html, as: Tag = 'span', ...rest }: { html: string; as?: 'span' | 'li' | 'p' | 'div'; className?: string; style?: CSSProperties }) =>
   <Tag {...rest} dangerouslySetInnerHTML={{ __html: html }} />;
@@ -156,13 +157,16 @@ function groupSteps(side: 'src' | 'dst', built: any, conv: string, fluid: boolea
 }
 
 // O plano de conexão em texto, passo a passo.
-export function planSteps(p: Plan, a: Alt): string[] {
+export function planSteps(base: Plan, a: Alt): string[] {
   const steps: string[] = [];
+  const p = planFor(base, a), rs = regroupSteps(base, a);
   const fl = (e: number) => a.sim.flow[e];
-  steps.push(...groupSteps('src', p.src, p.conv, p.fluid));
+  if (rs.src) steps.push(rs.src);
+  else steps.push(...groupSteps('src', p.src, p.conv, p.fluid));
   const mixed = p.src.lines.map((l: any, i: number) => ({ ...l, id: i })).filter((l: any) => l.partial && l.comp && l.comp.length > 1);
   if (mixed.length) steps.push(t('stepMixed', mixed.map((l: any) => `${O(l)} = ${lineComp(l)} (${fmt(l.rate)}/min)`).join('; ')));
-  steps.push(...groupSteps('dst', p.dst, p.conv, p.fluid));
+  if (rs.dst) steps.push(rs.dst);
+  else steps.push(...groupSteps('dst', p.dst, p.conv, p.fluid));
   for (const v of a.view.groups) {
     const gr = v.gr, d = gr.division;
     const who = gr.members.map(dstTag).join(', ');
@@ -212,6 +216,9 @@ export function planSteps(p: Plan, a: Alt): string[] {
     const tot = a.view.leftovers.reduce((s: number, l: any) => s + l.line.rate, 0);
     steps.push(t('stepLeftover', names, a.view.leftovers.length, fmt(tot), a.policy));
   }
+  // O clock que faz cada linha fechar exato, comparado ao do destino digitado.
+  const hint = a.regroup && clockHint(a.regroup.exactClock, base.dst.groups[0]?.clock * 100);
+  if (hint) steps.push(t('regroupClock', fmt(hint, 4)));
   return steps;
 }
 
@@ -323,7 +330,8 @@ function BalancerSection({ p, a, blueprints, onOpen }: { p: Plan; a: Alt; bluepr
   );
 }
 
-function PiecesTable({ p, a }: { p: Plan; a: Alt }) {
+function PiecesTable({ p: base, a }: { p: Plan; a: Alt }) {
+  const p = planFor(base, a), shared: number = a.regroup?.shared ?? 0;
   const conv = p.conv === 'k' ? 'k' : 'k−1';
   const pc = a.pieces;
   const head = <h2 className="section-title">{t('pcTitle')}<Tip k="tipPieces" /></h2>;
@@ -347,10 +355,10 @@ function PiecesTable({ p, a }: { p: Plan; a: Alt }) {
       {head}
       <div className="tablewrap"><table><tbody>
         <tr><th>{t('thSection')}</th><th className="l">{t('thLines')}</th><th>{t('thMergers')}</th><th>{t('thSplitters')}</th><th>{t('thSmart')}</th></tr>
-        <tr><td>{t('rowCollect')}</td><td className="l">{summarizeRates(p.src.lines)}</td><td>{p.collectMergers}</td><td>0</td><td>0</td></tr>
+        <tr><td>{t('rowCollect')}</td><td className="l">{summarizeRates(p.src.lines)}{shared > 0 && <> <small>{t('rowCollectSplit', shared)}</small></>}</td><td>{p.collectMergers}</td><td>{shared}</td><td>0</td></tr>
         <tr><td>{t('rowMid')}</td><td className="l">{a.caseLabel}</td><td>{pc.mergers}</td><td>{pc.splitters}</td><td>{pc.smart}</td></tr>
         <tr><td>{t('rowDist')}</td><td className="l">{summarizeRates(p.dst.lines)}</td><td>0</td><td>{p.distSplitters}</td><td>0</td></tr>
-        <tr className="sum"><td>{t('rowTotal')}</td><td></td><td>{p.collectMergers + pc.mergers}</td><td>{p.distSplitters + pc.splitters}</td><td>{pc.smart}</td></tr>
+        <tr className="sum"><td>{t('rowTotal')}</td><td></td><td>{p.collectMergers + pc.mergers}</td><td>{shared + p.distSplitters + pc.splitters}</td><td>{pc.smart}</td></tr>
       </tbody></table></div>
       <p className="hint">{t('pcHint', conv, pc.sinkBelts) + (pc.blueprints ? ` ${t('pcBp', pc.blueprints)}` : '')}</p>
     </section>

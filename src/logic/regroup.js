@@ -2,7 +2,8 @@
 // origem em linhas de `a` máquinas (inteiro, ou k + 1/2 e k + 1/3: uma máquina dividida por um Splitter de 2 ou 3
 // entre as linhas vizinhas) e as de destino em linhas de `b`, e dá uma nota rápida (sem simulação) a cada um.
 // O computePlan avalia de verdade só os melhores.
-import { EPS } from './belts.js';
+import { t, fmt } from '../i18n/index.js';
+import { EPS, summarizeRates } from './belts.js';
 
 // Uma linha comprida a mais (de origem ou de destino) custa como 2 peças: é esteira que atravessa entre as etapas.
 // Linha de resto (menor que as outras) é só desempate: módulos iguais são mais fáceis de copiar.
@@ -135,4 +136,28 @@ export function clockHint(exact, current) {
   if (typeof exact !== 'number' || !Number.isFinite(exact) || exact < 1 || exact > 250) return null;
   const d = Math.abs(exact - current);
   return d < 0.01 || d > 10 ? null : r4(exact);
+}
+
+// O passo a passo da coleta e da distribuição de uma alternativa reagrupada; null no lado que ficou como veio (ou na
+// alternativa do agrupamento de hoje): esse lado usa o texto de sempre.
+export function regroupSteps(p, a) {
+  const r = a && a.regroup;
+  if (!r) return { src: null, dst: null };
+  const restOf = b => {
+    const rest = b.lines.filter(l => l.partial);
+    return { rest: rest.reduce((s, l) => s + l.machines, 0), restRates: rest.length ? summarizeRates(rest) : '' };
+  };
+  let src = null, dst = null;
+  if (r.a !== null) {
+    const g = a.src.groups[0], full = a.src.lines.filter(l => !l.partial);
+    src = t('stepRegroupSrc', {
+      N: g.N, q: r.q, k: Math.floor(r.a), units: r.units, unitM: r.q > 1 ? r.q * Math.floor(r.a) + 1 : Math.floor(r.a),
+      lines: full.length, rate: fmt(r.a * g.perMachine), ...restOf(a.src),
+    });
+  }
+  if (r.b !== null) {
+    const g = a.dst.groups[0], top = a.dst.lines[0];
+    dst = t('stepRegroupDst', { M: g.N, lines: a.dst.lines.filter(l => !l.partial).length, b: top.machines, rate: fmt(top.rate), ...restOf(a.dst) });
+  }
+  return { src, dst };
 }

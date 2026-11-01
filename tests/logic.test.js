@@ -1636,3 +1636,37 @@ test('reagrupar: origem por total contínuo não reagrupa a origem', () => {
   const p = L.computePlan({ ...base, srcGroups: [{ driver: 'total', total: 2000, per: 0 }], dstGroups: [{ driver: 'machines', count: 50, nominal: 40, per: 0 }] });
   for (const a of p.alternatives) assert.equal(L.planFor(p, a).src, p.src, a.key);
 });
+
+test('reagrupar: passo a passo explica a máquina dividida, nos três idiomas', () => {
+  for (const lang of ['pt', 'en', 'es']) {
+    const s = inLang(lang, () => {
+      const p = L.computePlan(REAL);
+      return L.regroupSteps(p, p.alternatives[0]);
+    });
+    assert.ok(s.src.includes('Splitter'), `${lang}: ${s.src}`);
+    assert.ok(s.src.includes(inLang(lang, () => L.fmt(455))), `${lang}: ${s.src}`);
+    assert.ok(s.dst.includes('8'), `${lang}: ${s.dst}`);
+    assert.ok(inLang(lang, () => L.t('regroupClock', L.fmt(94.7917, 4))).includes('94'), lang);
+  }
+});
+
+test('reagrupar: lado fixo não tem passo próprio', () => {
+  const p = L.computePlan({ ...base, srcCount: 42, srcRate: 65, srcPer: 6, dstCount: 60, dstRate: 40, regroup: { src: false } });
+  const s = L.regroupSteps(p, p.alternatives[0]);
+  assert.equal(s.src, null);
+  assert.ok(s.dst);
+});
+
+test('link guarda o pedido de reagrupar', () => {
+  const st = { item: 'x', src: [{ driver: 'machines', count: '1', nominal: '1' }], dst: [{ driver: 'machines', count: '1', nominal: '1' }] };
+  assert.equal(L.decodeShare(L.encodeShare({ ...st, regroup: true })).regroup, true);
+  assert.ok(!('regroup' in L.decodeShare(L.encodeShare(st))), 'sem o pedido, o link antigo volta igual');
+});
+
+test('reagrupar: destino a 95% pede 1/min a mais por linha e mesmo assim a ligação direta ganha do balancer', () => {
+  const p = L.computePlan({ ...REAL, dstGroups: [{ driver: 'clock', count: 96, clock: 95, nominal: 60 }] });
+  const a = p.alternatives[0];
+  assert.ok(a.key.startsWith('r3hx8:direto'), `primeira: ${a.key}`);
+  close(a.served, 5460);
+  close(a.regroup.exactClock, 94.7917);
+});

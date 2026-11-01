@@ -105,6 +105,12 @@ export default {
   stepClock: c => ` at ${c}%`,
   stepNoFull: (N, clk, per) => `${N} machine${N > 1 ? 's' : ''}${clk} (${per}/min each), no full line.`,
   stepBalanced: ({ N, clk, per, lines, parts, src, note, fluid }) => `${N} machines${clk} (${per}/min each) in ${lines} balanced lines: ${parts}, with ${fluid ? 'Pipeline Junctions' : src ? 'mergers' : 'splitters'} (${note} per line).`,
+  stepRegroupSrc: ({ N, q, k, units, unitM, lines, rate, rest, restRates }) => `Collection (regrouped): ${N} machines${q > 1
+    ? ` in ${units} ${units === 1 ? 'module' : 'modules'} of ${unitM}. In each module, ${k} ${k === 1 ? 'machine' : 'machines'} on each of the ${q} lines and the last one into a Splitter with ${q} outputs, one for each line`
+    : ` in lines of ${k}`}: ${lines} ${lines === 1 ? 'line' : 'lines'} of ${rate}/min.${rest ? ` ${rest === 1 ? '1 machine is left' : `${rest} machines are left`}, on a separate line (${restRates}).` : ''}`,
+  stepRegroupDst: ({ M, lines, b, rate, rest, restRates }) => `Distribution (regrouped): ${M} machines in ${lines} ${lines === 1 ? 'line' : 'lines'} of ${b} (${rate}/min), with splitters.${rest ? ` ${rest === 1 ? 'The remaining machine goes' : `The remaining ${rest} go`} on a separate line (${restRates}).` : ''}`,
+  regroupClock: c => `Tweak: with the destination at ${c}% every line matches exactly.`,
+  rowCollectSplit: n => `+ ${n} ${n === 1 ? 'Splitter' : 'Splitters'} for the shared machine`,
   stepGroup: ({ N, clk, per, full, perLine, lineRate, src, note, rem, fluid }) => `${N} machine${N > 1 ? 's' : ''}${clk} (${per}/min each) in ${full} line${full > 1 ? 's' : ''} of ${perLine} (${lineRate}/min), with ${fluid ? 'Pipeline Junctions' : src ? 'mergers' : 'splitters'} (${note} per line)${rem ? `. ${rem === 1 ? 'The remaining machine goes' : `The remaining ${rem} go`} on a separate line` : ''}.`,
   stepMixed: list => `Lines with the leftover machines: ${list}.`,
   stepDonorWhole: (d, who) => `Donor ${d}: goes whole into the merger of ${who}.`,

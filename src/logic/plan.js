@@ -419,8 +419,10 @@ function rankPlans(evaluated, excess = 'represar') {
   const cost = a => a.pieces.mergers + a.pieces.splitters + a.pieces.smart + a.pieces.blueprints + a.pieces.junctions
     + (a.bal && bfKind(a.bal.design) ? buildCost(a.bal.design) - designPieces(a.bal.design) : 0) + (a.extraCost || 0);
   const holds = a => (excess === 'sink' && a.full && a.midHeld > 0.05 ? 1 : 0);
+  // Servir 5.460 ou 5.459,9999 é o mesmo: a simulação tem arredondamento.
+  const served = (a, b) => (a.full || Math.abs(b.served - a.served) <= 0.05 ? 0 : b.served - a.served);
   return evaluated.slice().sort((a, b) =>
-    (b.full - a.full) || (b.served - a.served) * (a.full ? 0 : 1) || holds(a) - holds(b) || cost(a) - cost(b) || a.sinkRate - b.sinkRate);
+    (b.full - a.full) || served(a, b) || holds(a) - holds(b) || cost(a) - cost(b) || a.sinkRate - b.sinkRate);
 }
 
 // A melhor alternativa que enche tudo mas represa no meio ganha uma versão sem represa:
@@ -472,7 +474,8 @@ function regroupAlts(src, dst, baseBest, cap, policy, input, excess, fluid, conv
     const best = alternativesFor(g.src, g.dst, cap, policy, input, excess, fluid)[0];
     if (!best) continue;
     const rs = summarizeRates(g.src.lines);
-    const module = best.full && best.kind === 'direct' && g.a !== null && g.src.groups[0].rem === 0 && typeof g.b === 'number'
+    // Módulos: ligação direta sem represa (cheia, ou com a falta de arredondamento de quem pede um pouco mais).
+    const module = best.kind === 'direct' && (best.full || best.held < 0.05) && g.a !== null && g.src.groups[0].rem === 0 && typeof g.b === 'number'
       && g.dst.lines.every(l => l.machines === g.b);
     const u = g.a === null ? 0 : g.q > 1 ? g.q * Math.floor(g.a) + 1 : g.a;
     out.push({

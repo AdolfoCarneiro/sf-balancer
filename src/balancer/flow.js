@@ -1,5 +1,5 @@
 import { t, fmt } from '../i18n/index.js';
-import { lineComp, designName, flowNet, flowLayout } from '../logic/index.js';
+import { lineComp, designName, flowNet, flowLayout, planFor } from '../logic/index.js';
 import { PIECE_ICON, SP_COLOR, MG_COLOR } from './balancerSvg.js';
 import { EPS } from '../logic/belts.js';
 import { Dn, O, esc } from './common.js';
@@ -40,6 +40,7 @@ export const flowLegend = (fluid, loop) => fluid
             <span>${PIECE_ICON.smart}${t('lgSmart')}</span>`;
 
 export function flowSvg(p, a) {
+  p = planFor(p, a);
   const net = p.fluid ? null : flowNet(a);
   return net ? pieceSvg(p, a, net) : pipeSvg(p, a);
 }

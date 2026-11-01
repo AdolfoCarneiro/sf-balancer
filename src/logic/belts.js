@@ -110,7 +110,7 @@ export function sizeParts(sizes, eff) {
 // Texto curto da composição de uma linha: "12 × 39,4" ou "1 × 200 + 1 × 120".
 export function lineComp(l) {
   if (!l.comp) return `${l.machines} × ${fmt(l.rate / Math.max(1, l.machines))}`;
-  return l.comp.map(c => (c.total ? t('continuousFlow') : `${c.count} × ${fmt(c.rate)}`)).join(' + ');
+  return l.comp.map(c => (c.total ? t('continuousFlow') : `${fmt(c.count, 2)} × ${fmt(c.rate)}`)).join(' + ');
 }
 
 // Resumo das taxas: "5 × 455 + 1 × 300".

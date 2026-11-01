@@ -105,6 +105,12 @@ export default {
   stepClock: c => ` a ${c}%`,
   stepNoFull: (N, clk, per) => `${N} máquina${N > 1 ? 's' : ''}${clk} (${per}/min cada), sem linha cheia.`,
   stepBalanced: ({ N, clk, per, lines, parts, src, note, fluid }) => `${N} máquinas${clk} (${per}/min cada) em ${lines} linhas equilibradas: ${parts}, com ${fluid ? 'Pipeline Junctions' : src ? 'mergers' : 'splitters'} (${note} por linha).`,
+  stepRegroupSrc: ({ N, q, k, units, unitM, lines, rate, rest, restRates }) => `Coleta (reagrupada): ${N} máquinas${q > 1
+    ? ` em ${units} ${units === 1 ? 'módulo' : 'módulos'} de ${unitM}. Em cada módulo, ${k} ${k === 1 ? 'máquina' : 'máquinas'} em cada uma das ${q} linhas e a última num Splitter de ${q}, uma saída para cada linha`
+    : ` em linhas de ${k}`}: ${lines} ${lines === 1 ? 'linha' : 'linhas'} de ${rate}/min.${rest ? ` ${rest === 1 ? 'Sobra 1 máquina' : `Sobram ${rest} máquinas`}, numa linha à parte (${restRates}).` : ''}`,
+  stepRegroupDst: ({ M, lines, b, rate, rest, restRates }) => `Distribuição (reagrupada): ${M} máquinas em ${lines} ${lines === 1 ? 'linha' : 'linhas'} de ${b} (${rate}/min), com splitters.${rest ? ` ${rest === 1 ? 'A máquina restante fica' : `As ${rest} restantes ficam`} à parte (${restRates}).` : ''}`,
+  regroupClock: c => `Ajuste: com o destino a ${c}% cada linha fecha exato.`,
+  rowCollectSplit: n => `+ ${n} ${n === 1 ? 'Splitter' : 'Splitters'} da máquina dividida`,
   stepGroup: ({ N, clk, per, full, perLine, lineRate, src, note, rem, fluid }) => `${N} máquina${N > 1 ? 's' : ''}${clk} (${per}/min cada) em ${full} linha${full > 1 ? 's' : ''} de ${perLine} (${lineRate}/min), com ${fluid ? 'Pipeline Junctions' : src ? 'mergers' : 'splitters'} (${note} por linha)${rem ? `. ${rem === 1 ? 'A máquina restante fica' : `As ${rem} restantes ficam`} numa linha à parte` : ''}.`,
   stepMixed: list => `Linhas com as máquinas que sobraram: ${list}.`,
   stepDonorWhole: (d, who) => `Doadora ${d}: vai inteira para o merger de ${who}.`,

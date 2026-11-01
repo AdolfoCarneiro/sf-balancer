@@ -34,6 +34,7 @@ export function decodeShare(str) {
     conv: pick(raw.conv, ['k-1', 'k'], 'k-1'),
     selectedKey: typeof raw.selectedKey === 'string' ? raw.selectedKey.slice(0, 80) : null,
     lang: pick(raw.lang, LANGS, 'en'),
+    ...(raw.regroup === true ? { regroup: true } : {}),
   };
 }
 

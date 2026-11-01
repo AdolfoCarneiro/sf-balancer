@@ -18,6 +18,8 @@ export type Conv = 'k-1' | 'k';
 export interface Inputs {
   item: string; src: Group[]; dst: Group[];
   medium: Medium; belt: string; pipe: string; policy: Policy; excess: Excess; conv: Conv;
+  // Veio da Fábrica: a ligação pode reagrupar os dois lados mesmo com "por linha" preenchido.
+  regroup?: boolean;
 }
 // Salvo no navegador, no cenário e no link: as entradas, a alternativa escolhida e o idioma em que os números estão.
 export interface Saved extends Inputs { selectedKey: string | null; lang: string }
@@ -52,6 +54,7 @@ export function normalize(s: Partial<Saved>): Inputs {
     policy: pick(s.policy, ['represar', 'sink', 'extra'], 'represar'),
     excess: s.excess === 'sink' ? 'sink' : 'represar',
     conv: pick(s.conv, ['k-1', 'k'], 'k-1'),
+    ...(s.regroup === true ? { regroup: true } : {}),
   };
   return withMedium(n, n.medium);
 }
@@ -113,6 +116,7 @@ export interface Read {
   input: {
     item: string; srcGroups: object[]; dstGroups: object[]; medium: Medium; belt: string; cap: number;
     policy: Policy; excess: Excess; conv: Conv; blueprints: Blueprint[];
+    regroup: { src: boolean; dst: boolean };
   };
 }
 export const DRIVES: Record<Driver, Field> = { machines: 'count', clock: 'clock', total: 'total' };
@@ -144,6 +148,8 @@ export function readInput(s: Inputs, blueprints: Blueprint[]): Read {
       medium: s.medium, belt: belt.id, cap: belt.cap,
       policy: fluid && s.policy === 'sink' ? 'represar' : s.policy, excess: fluid ? 'represar' : s.excess, conv: s.conv,
       blueprints,
+      // O "por linha" digitado é a escolha do agrupamento daquele lado: a ligação não reagrupa ele.
+      regroup: { src: !!s.regroup || !s.src.some(g => g.per.trim()), dst: !!s.regroup || !s.dst.some(g => g.per.trim()) },
     },
   };
 }
