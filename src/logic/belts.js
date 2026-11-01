@@ -125,5 +125,5 @@ export function summarizeRates(lines) {
 
 // Peças de manifold (mergers na coleta, splitters na distribuição).
 export function manifoldPieces(lines, conv) {
-  return lines.reduce((acc, l) => acc + (conv === 'k' ? l.machines : Math.max(0, l.machines - 1)), 0);
+  return lines.reduce((acc, l) => acc + (conv === 'k' ? Math.ceil(l.machines - EPS) : Math.max(0, Math.ceil(l.machines - EPS) - 1)), 0);
 }

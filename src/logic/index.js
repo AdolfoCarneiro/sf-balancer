@@ -10,3 +10,4 @@ export { historyNew, historyPush, historyUndo, historyRedo, historyReplace } fro
 export { encodeShare, decodeShare, issueUrl } from './share.js';
 export { flowNet } from './flownet.js';
 export { flowLayout } from './flowlayout.js';
+export { regroupCandidates, clockHint, LINE_COST } from './regroup.js';
