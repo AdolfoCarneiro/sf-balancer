@@ -39,6 +39,16 @@ Spec [`2026-11-01-ligacao-agrupamento-design.md`](superpowers/specs/2026-11-01-l
 - Desenhar o Splitter da máquina dividida no diagrama do fluxo (hoje só conta e explica).
 - Reagrupar meios com vários blocos do mesmo lado (hoje só o base).
 
+## Ideias do Satisfactory Architect (2026-12-27)
+
+O app do Bitz (https://satisfactoryarchitect.com, trailer https://www.youtube.com/watch?v=ePDKncSCFNI) lê o save e diagnostica; ainda não saiu. **Feito daqui:** o modo construção (passos marcáveis, peças para levar, letra grande). Possíveis próximos, sem compromisso:
+
+- Rastrear na Montar: "o que alimenta" / "para onde vai", apagando o resto.
+- Acessibilidade: cores para daltonismo e o Mk da esteira marcado também por risquinhos.
+- Simular a fábrica enchendo (quanto demora até estabilizar).
+- Ler o save (receitas liberadas, estoque) com `@etothepii/satisfactory-file-parser` (MIT); testar antes com save grande.
+- Progresso do modo construção entre aparelhos (hoje fica no navegador).
+
 ## App único (feito em 2026-10-29)
 
 Fábrica e Balancer viraram um app só (`src/shell/`): a aba troca sem recarregar e as duas páginas guardam o estado. Próximos passos possíveis, sem compromisso:

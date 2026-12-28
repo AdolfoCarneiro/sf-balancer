@@ -10,7 +10,7 @@
 // importar duo.sfmd (input de arquivo) cria os 6 blocos numa fábrica nova e "Factories" volta para a de antes;
 // Camadas "Machines only" tira portas e chips (só na Montar); a aba Balancer troca a página sem recarregar (Ctrl+Z de cada
 // página, Fábrica e Balancer guardam o que tinham, o voltar do navegador, idioma comum, abrir direto em /pt/balancer);
-// /#s= antigo cai em /balancer. SHOT=<pasta> guarda a tela de cada passo que falhar.
+// modo construção (marcar, reload, a montagem por cima, peças); /#s= antigo cai em /balancer. SHOT=<pasta> guarda a tela de cada passo que falhar.
 // As coordenadas vêm de window.__sfPlanner (cena, câmera, portas, vista e a geometria de tela do último quadro), ligado
 // por ?debug=1. Sai com código != 0 se um passo falhar.
 import { chromium } from 'playwright';
@@ -308,6 +308,32 @@ await step('importar duo.sfmd pelo input de arquivo cria uma fábrica nova; Fact
   await nBlocks(before);
 });
 // Um app só: a aba troca a página sem recarregar, as duas guardam o que estava nelas e os atalhos são da página na tela.
+await step('modo construção: marcar anda e vale depois do reload; Ver montagem abre por cima e Esc volta', async () => {
+  const progress = () => pg.locator('.pl-cs-head p').innerText();
+  await settled();
+  await pg.click('.pl-cs-btn');
+  await pg.waitForSelector('.pl-cs[open]', { timeout: 5000 });
+  must((await progress()).startsWith('0 of '), 'começou com ' + await progress());
+  await pg.click('.pl-cs-main');
+  must((await progress()).startsWith('1 of '), 'marcar não contou: ' + await progress());
+  await pg.locator('.pl-cs-group button', { hasText: 'connection' }).first().click();
+  await pg.waitForSelector('.pl-cs-how li', { timeout: 8000 }).catch(() => { throw new Error('a ligação não trouxe o passo a passo'); });
+  await pg.locator('.pl-cs-card .pl-btn', { hasText: 'See layout' }).click();
+  await pg.waitForSelector('.pl-lig[open]', { timeout: 5000 });
+  await pg.keyboard.press('Escape');
+  await pg.waitForSelector('.pl-lig', { state: 'detached', timeout: 5000 });
+  must(await pg.locator('.pl-cs[open]').count() === 1, 'fechar a montagem fechou a lista');
+  await pg.locator('.pl-cs-tabs button', { hasText: 'Parts' }).click();
+  must(await pg.locator('.pl-cs-side .pl-cs-parts li').count() > 0, 'sem peças para levar');
+  await pg.keyboard.press('Escape');
+  await pg.reload({ waitUntil: 'load' });
+  await settled();
+  await pg.click('.pl-cs-btn');
+  await pg.waitForSelector('.pl-cs[open]', { timeout: 5000 });
+  must((await progress()).startsWith('1 of '), 'o reload perdeu o progresso: ' + await progress());
+  await pg.keyboard.press('Escape');
+  await pg.waitForSelector('.pl-cs', { state: 'detached', timeout: 5000 });
+});
 await step('aba Balancer troca sem recarregar; voltar acha a Fábrica igual; Ctrl+Z é de cada página', async () => {
   await pg.goto(`${base}/?debug=1`, { waitUntil: 'load' });
   await settled();

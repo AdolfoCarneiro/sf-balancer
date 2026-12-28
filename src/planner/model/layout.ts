@@ -72,6 +72,7 @@ export interface ArrLine {                  // uma esteira/cano que entra ou sai
   rows: number[];                          // fileiras que alimenta / que a alimentam
   exit: LayoutExit; at: Pt;                // ponto de entrada/saída, coordenadas locais do bloco (m)
   tier: string; cap: number; fluid: boolean;
+  pieces: number;                          // Splitters/Mergers da linha (k−1; no corredor dividido, um por coluna); cano: Junctions
 }
 export type LayoutWarning =
   | { kind: 'over'; side: 'in' | 'out'; item: ItemId; rate: number; cap: number; fixTier: string | null; fixCut: number }
@@ -371,7 +372,7 @@ function arrangeWith(stage: Stage, data: GameData, layout: Layout | undefined, p
       const segRows = [...new Set(sg.cols.flatMap(c => cols[c.ci].rows.slice(c.from, c.from + c.k)))].sort((u, v) => u - v);
       belts.push({ pts: [[xs, cy], [xe, cy]], item, rate, role: s, fluid: false });
       (side === 'ins' ? ins : outs).push({ x: a[0], y: a[1], item, row: segRows[0], stage: stage.id, ...(exit !== 'end' ? { exit } : {}) });
-      lines.push({ side: s, item, machines: sg.machines, rate, rows: segRows, exit, at: a, tier, cap, fluid: false });
+      lines.push({ side: s, item, machines: sg.machines, rate, rows: segRows, exit, at: a, tier, cap, fluid: false, pieces: pieceCols(sg, side).length });
       const withPiece = pieceCols(sg, side);
       count[side === 'ins' ? 'splitters' : 'mergers'] += withPiece.length;
       for (const c of withPiece) perCol.set(c.ci, (perCol.get(c.ci) ?? 0) + 1);
@@ -429,7 +430,7 @@ function arrangeWith(stage: Stage, data: GameData, layout: Layout | undefined, p
         const rate = p * sg.count;
         belts.push({ pts, item, rate, role: s, fluid });
         (side === 'ins' ? ins : outs).push({ x: a[0], y: a[1], item, row, stage: stage.id, ...(exit !== 'end' ? { exit } : {}) });
-        lines.push({ side: s, item, machines: sg.count, rate, rows: [row], exit, at: a, tier, cap, fluid });
+        lines.push({ side: s, item, machines: sg.count, rate, rows: [row], exit, at: a, tier, cap, fluid, pieces: Math.max(0, sg.count - 1) });
         if (!fluid) count[side === 'ins' ? 'splitters' : 'mergers'] += Math.max(0, sg.count - 1);
         if (exit !== 'end') lift(a, exit, item, side === 'ins' ? sg.start : sg.start + sg.count);
       }

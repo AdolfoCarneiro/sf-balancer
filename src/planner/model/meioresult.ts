@@ -45,6 +45,7 @@ const liteAlt = (a: PlanAlt): PlanAlt => ({
   ...(a.regroup && a.src && a.dst ? {
     src: { lines: a.src.lines.map(liteLine) }, dst: { lines: a.dst.lines.map(liteLine) },
     regroup: { key: a.regroup.key, a: a.regroup.a, q: a.regroup.q, b: a.regroup.b, units: a.regroup.units, shared: a.regroup.shared, exactClock: a.regroup.exactClock },
+    collectMergers: a.collectMergers, distSplitters: a.distSplitters,
   } : {}),
 });
 

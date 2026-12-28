@@ -1,7 +1,7 @@
 // Gera src/planner/data/game.json (itens, receitas, prédios de produção e extratores de fluido) a partir do Docs do jogo.
 //
 // Uso: node scripts/gamedata.mjs <en-US.json> [saida]
-//      node scripts/gamedata.mjs <en-US.json> --generators   (só troca os geradores e a energia gasta no game.json que já existe)
+//      node scripts/gamedata.mjs <en-US.json> --generators   (só troca os geradores, a energia gasta e os custos no game.json que já existe)
 //
 // Fonte usada hoje: cópia do Docs da versão 1.1 mantida pelo projeto satisfactory-logistics,
 //   https://raw.githubusercontent.com/rockfactory/satisfactory-logistics/main/data/docs-en.json
@@ -142,6 +142,24 @@ for (const c of porClasse.FGRecipe ?? []) {
   if (em) gastoReceita[c.ClassName] = arred(Number(c.mVariablePowerConsumptionConstant) + Number(c.mVariablePowerConsumptionFactor) / 2);
 }
 
+// Custo de construção (Build Gun): o que o modo construção soma. Só as peças contadas uma a uma: esteira, cano e
+// Conveyor Lift custam pelo comprimento e ficam de fora. O item construído é Desc_X; o prédio, Build_X.
+const AVULSOS = ['Build_ConveyorAttachmentSplitter_C', 'Build_ConveyorAttachmentMerger_C', 'Build_ConveyorAttachmentSplitterSmart_C',
+  'Build_PipelineJunction_Cross_C', 'Build_ResourceSink_C', 'Build_StorageContainerMk1_C', 'Build_PipeStorageTank_C'];
+const nomePredio = {};
+for (const lista of Object.values(porClasse)) for (const c of lista) if (c.ClassName.startsWith('Build_') && c.mDisplayName) nomePredio[c.ClassName] = c.mDisplayName;
+const custoDe = {};
+for (const c of porClasse.FGRecipe ?? []) {
+  if (!c.mProducedIn.includes('BuildGun')) continue;
+  const [p] = lerFluxos(c.mProduct);
+  if (p) custoDe[p.id.replace(/^Desc_/, 'Build_')] = lerFluxos(c.mIngredients).map(({ id, amount }) => ({ item: id, amount }));
+}
+const custos = ids => Object.fromEntries([...ids, ...AVULSOS].map(id => {
+  if (!custoDe[id]) throw new Error(`prédio sem custo no Docs: ${id}`);
+  for (const p of custoDe[id]) if (!itens[p.item]) throw new Error(`item de custo fora do game.json: ${p.item} (${id})`);
+  return [id, { name: nomePredio[id], parts: custoDe[id] }];
+}));
+
 if (soGeradores) {
   const atual = JSON.parse(readFileSync(saida, 'utf8'));
   for (const [id, b] of Object.entries(atual.buildings)) if (gasto[id] !== undefined) b.power = gasto[id];
@@ -149,6 +167,7 @@ if (soGeradores) {
   for (const [id, r] of Object.entries(atual.recipes)) if (gastoReceita[id] !== undefined) r.power = gastoReceita[id];
   for (const g of Object.values(geradores)) g.fuels = g.fuels.filter(f => atual.items[f.item] && (!f.waste || atual.items[f.waste.item]));
   atual.generators = ordenar(geradores);
+  atual.costs = ordenar(custos([...Object.keys(atual.buildings), ...Object.keys(atual.extractors), ...Object.keys(atual.generators)]));
   writeFileSync(saida, JSON.stringify(ordenar(atual), (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? ordenar(v) : v), 1) + '\n');
   process.exit(0);
 }
@@ -162,7 +181,7 @@ for (const c of porClasse.FGBuildableResourceExtractor ?? []) {
     items: minerios, purity: true, power: gasto[c.ClassName],
   };
 }
-const out = { buildings: ordenar(predios), extractors: ordenar(extratores), generators: ordenar(geradores), items: ordenar(itens), recipes: ordenar(receitas) };
+const out = { buildings: ordenar(predios), costs: ordenar(custos([...Object.keys(predios), ...Object.keys(extratores), ...Object.keys(geradores)])), extractors: ordenar(extratores), generators: ordenar(geradores), items: ordenar(itens), recipes: ordenar(receitas) };
 // Chaves ordenadas também dentro de cada objeto, para saída determinística.
 const estavel = (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? ordenar(v) : v);
 writeFileSync(saida, JSON.stringify(out, estavel, 1) + '\n');

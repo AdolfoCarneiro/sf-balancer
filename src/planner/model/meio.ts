@@ -30,6 +30,7 @@ export interface PlanAlt {
   key: string; title: string; caseLabel: string; sinkRate: number; warnings: string[];
   pieces: { mergers: number; splitters: number; smart: number; blueprints: number; junctions: number; sinkBelts: number };
   src?: { lines: PlanLine[] }; dst?: { lines: PlanLine[] }; regroup?: RegroupInfo;
+  collectMergers?: number; distSplitters?: number;   // da reagrupada: as peças das fileiras com as linhas dela
 }
 export interface Plan {
   cap: number; policy: Policy; fluid: boolean; supply: number; demand: number;

@@ -12,9 +12,10 @@ interface Props {
   view: ViewMode; onView: (v: ViewMode) => void;
   onImportFile: (f: File) => void;   // importar do Modeler (o App mostra o resumo)
   factoryName: string; onFactories: () => void;   // a fábrica aberta e a lista ("Fábricas")
+  onBuild: (() => void) | null;   // o modo construção (null: fábrica vazia)
 }
 
-export function Header({ nav, status, canUndo, canRedo, onUndo, onRedo, shareUrl, view, onView, onImportFile, factoryName, onFactories }: Props) {
+export function Header({ nav, status, canUndo, canRedo, onUndo, onRedo, shareUrl, view, onView, onImportFile, factoryName, onFactories, onBuild }: Props) {
   const [copied, setCopied] = useState(false);
   const [manual, setManual] = useState<string | null>(null);
   const timer = useRef<number>(0);
@@ -51,6 +52,10 @@ export function Header({ nav, status, canUndo, canRedo, onUndo, onRedo, shareUrl
         <button type="button" className="pl-btn" disabled={!canRedo} onClick={onRedo} aria-label={t('plRedo')} title={t('plRedo') + ' (Ctrl+Shift+Z)'}>{ico('M12 4l4 4-4 4M16 8H7a5 5 0 000 10h3')}<span className="pl-lbl">{t('plRedo')}</span></button>
       </div>
       <ImportButton onFile={onImportFile} className="pl-import" tour="import" icon />
+      <button type="button" className="pl-btn pl-cs-btn" disabled={!onBuild} onClick={() => onBuild?.()} aria-haspopup="dialog"
+        aria-label={t('plCsTitle')} title={onBuild ? t('plCsTitle') : t('plCsEmpty')}>
+        {ico('M2 4l1.5 1.5L6 3M2 9l1.5 1.5L6 8M2 14l1.5 1.5L6 13M9 4.5h7M9 9.5h7M9 14.5h7')}<span className="pl-lbl">{t('plCs')}</span>
+      </button>
       <button type="button" className="pl-btn pl-primary" data-tour="share" onClick={share}>{t('plShare')}</button>
       <span className="pl-copied" aria-live="polite">{copied ? t('plCopied') : ''}</span>
       {manual && <input className="pl-url" readOnly value={manual} aria-label={t('plShareLink')} onFocus={e => e.currentTarget.select()} ref={el => el?.select()} />}

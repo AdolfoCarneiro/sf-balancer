@@ -2,6 +2,7 @@
 // os passo a passo que dá para montar (o balancer N→M da montagem e a árvore de cada doadora).
 import { dstTag, srcTag, t } from '../../i18n/index.js';
 import { flowHasLoop, flowSvg } from '../../balancer/flow.js';
+import { planSteps } from '../../balancer/steps.ts';
 import { designKey } from '../../balancer/balancerSvg.js';
 import type { Lang } from '../../shell/site.ts';
 import { meioInput, meioPlan, meioUrl, planMeio, type Meio, type RegroupInfo } from './meio.ts';
@@ -23,6 +24,7 @@ export interface Bench {
 // cada linha fechar exato (null quando não vale a sugestão).
 export interface FlowView {
   title: string; svg: string; loop: boolean; fluid: boolean; benches: Bench[]; warnings: string[];
+  build: string[];   // a ligação inteira em texto (o modo construção)
   steps: string[]; clock: { block: string; exact: number } | null;
 }
 
@@ -75,7 +77,7 @@ export function flowView(meio: Meio, f: Factory, flow: FlowResult, d: GameData, 
   const warnings = [...(planFor(p, a) as FullPlan).warnings.map(w => w.text), ...(a?.warnings ?? [])];
   if (!a) {
     const label = p.unbounded ? t('plUnbounded') : d.items[meio.item]?.name ?? meio.item;
-    return { title: t('plLigTitle', label), svg: '', loop: false, fluid: p.fluid, benches: [], warnings, steps: [], clock: null };
+    return { title: t('plLigTitle', label), svg: '', loop: false, fluid: p.fluid, benches: [], warnings, steps: [], build: [], clock: null };
   }
   const rs = regroupSteps(p, a) as { src: string | null; dst: string | null };
   const steps = [rs.src, rs.dst].filter((x): x is string => !!x);
@@ -87,7 +89,7 @@ export function flowView(meio: Meio, f: Factory, flow: FlowResult, d: GameData, 
   const bal = a.view.bal?.design;
   return {
     title: t('plLigTitle', bal ? `balancer ${bal.N}→${bal.M}` : a.caseLabel),
-    svg: flowSvg(p, a), loop: !p.fluid && flowHasLoop(a), fluid: p.fluid, benches, warnings, steps, clock,
+    svg: flowSvg(p, a), loop: !p.fluid && flowHasLoop(a), fluid: p.fluid, benches, warnings, steps, build: planSteps(p, a, true), clock,
   };
 }
 

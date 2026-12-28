@@ -6,7 +6,9 @@ export interface Recipe { id: RecipeId; name: string; alt: boolean; building: Bu
 export interface Building { id: BuildingId; name: string; w: number; l: number; power?: number }   // metros
 // perMin em m³/min (item/min no Miner), pureza normal; mk: o Miner (1, 2, 3), que troca de Mk no mesmo bloco.
 export interface Extractor { id: BuildingId; name: string; perMin: number; items: ItemId[]; purity: boolean; power?: number; mk?: number }
-export interface GameData { items: Record<ItemId, Item>; recipes: Record<RecipeId, Recipe>; buildings: Record<BuildingId, Building>; extractors: Record<BuildingId, Extractor>; generators?: Record<BuildingId, Generator> }
+export interface GameData { items: Record<ItemId, Item>; recipes: Record<RecipeId, Recipe>; buildings: Record<BuildingId, Building>; extractors: Record<BuildingId, Extractor>; generators?: Record<BuildingId, Generator>; costs?: Record<BuildingId, BuildCost> }
+// Custo de construção (Build Gun), pelo Docs; name: o do prédio (Splitter, Merger e outros não estão em `buildings`).
+export interface BuildCost { name: string; parts: { item: ItemId; amount: number }[] }
 // Gerador (do Docs): potência a 100 % (MW) e, por combustível, o consumo por minuto de um gerador (sólido: itens;
 // fluido: m³), a água (m³/min, carvão e nuclear) e o resíduo (nuclear).
 export interface GenFuel { item: ItemId; perMin: number; water: number | null; waste: { item: ItemId; perMin: number } | null }

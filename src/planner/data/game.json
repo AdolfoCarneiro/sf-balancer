@@ -78,6 +78,508 @@
    "w": 5
   }
  },
+ "costs": {
+  "Build_AssemblerMk1_C": {
+   "name": "Assembler",
+   "parts": [
+    {
+     "amount": 8,
+     "item": "Desc_IronPlateReinforced_C"
+    },
+    {
+     "amount": 4,
+     "item": "Desc_Rotor_C"
+    },
+    {
+     "amount": 10,
+     "item": "Desc_Cable_C"
+    }
+   ]
+  },
+  "Build_Blender_C": {
+   "name": "Blender",
+   "parts": [
+    {
+     "amount": 10,
+     "item": "Desc_Computer_C"
+    },
+    {
+     "amount": 10,
+     "item": "Desc_ModularFrameHeavy_C"
+    },
+    {
+     "amount": 20,
+     "item": "Desc_Motor_C"
+    },
+    {
+     "amount": 50,
+     "item": "Desc_AluminumCasing_C"
+    }
+   ]
+  },
+  "Build_ConstructorMk1_C": {
+   "name": "Constructor",
+   "parts": [
+    {
+     "amount": 2,
+     "item": "Desc_IronPlateReinforced_C"
+    },
+    {
+     "amount": 8,
+     "item": "Desc_Cable_C"
+    }
+   ]
+  },
+  "Build_Converter_C": {
+   "name": "Converter",
+   "parts": [
+    {
+     "amount": 10,
+     "item": "Desc_ModularFrameFused_C"
+    },
+    {
+     "amount": 25,
+     "item": "Desc_CoolingSystem_C"
+    },
+    {
+     "amount": 50,
+     "item": "Desc_ModularFrameLightweight_C"
+    },
+    {
+     "amount": 100,
+     "item": "Desc_SAMFluctuator_C"
+    }
+   ]
+  },
+  "Build_ConveyorAttachmentMerger_C": {
+   "name": "Conveyor Merger",
+   "parts": [
+    {
+     "amount": 2,
+     "item": "Desc_IronPlate_C"
+    },
+    {
+     "amount": 2,
+     "item": "Desc_IronRod_C"
+    }
+   ]
+  },
+  "Build_ConveyorAttachmentSplitterSmart_C": {
+   "name": "Smart Splitter",
+   "parts": [
+    {
+     "amount": 2,
+     "item": "Desc_IronPlateReinforced_C"
+    },
+    {
+     "amount": 2,
+     "item": "Desc_Rotor_C"
+    },
+    {
+     "amount": 1,
+     "item": "Desc_CircuitBoardHighSpeed_C"
+    }
+   ]
+  },
+  "Build_ConveyorAttachmentSplitter_C": {
+   "name": "Conveyor Splitter",
+   "parts": [
+    {
+     "amount": 2,
+     "item": "Desc_IronPlate_C"
+    },
+    {
+     "amount": 2,
+     "item": "Desc_Cable_C"
+    }
+   ]
+  },
+  "Build_FoundryMk1_C": {
+   "name": "Foundry",
+   "parts": [
+    {
+     "amount": 10,
+     "item": "Desc_ModularFrame_C"
+    },
+    {
+     "amount": 10,
+     "item": "Desc_Rotor_C"
+    },
+    {
+     "amount": 20,
+     "item": "Desc_Cement_C"
+    }
+   ]
+  },
+  "Build_FrackingExtractor_C": {
+   "name": "Resource Well Extractor",
+   "parts": [
+    {
+     "amount": 10,
+     "item": "Desc_SteelPlate_C"
+    },
+    {
+     "amount": 10,
+     "item": "Desc_AluminumCasing_C"
+    }
+   ]
+  },
+  "Build_GeneratorBiomass_Automated_C": {
+   "name": "Biomass Burner",
+   "parts": [
+    {
+     "amount": 15,
+     "item": "Desc_IronPlate_C"
+    },
+    {
+     "amount": 15,
+     "item": "Desc_IronRod_C"
+    },
+    {
+     "amount": 25,
+     "item": "Desc_Wire_C"
+    }
+   ]
+  },
+  "Build_GeneratorCoal_C": {
+   "name": "Coal-Powered Generator",
+   "parts": [
+    {
+     "amount": 20,
+     "item": "Desc_IronPlateReinforced_C"
+    },
+    {
+     "amount": 10,
+     "item": "Desc_Rotor_C"
+    },
+    {
+     "amount": 30,
+     "item": "Desc_Cable_C"
+    }
+   ]
+  },
+  "Build_GeneratorFuel_C": {
+   "name": "Fuel-Powered Generator",
+   "parts": [
+    {
+     "amount": 15,
+     "item": "Desc_Motor_C"
+    },
+    {
+     "amount": 15,
+     "item": "Desc_SteelPlateReinforced_C"
+    },
+    {
+     "amount": 30,
+     "item": "Desc_CopperSheet_C"
+    },
+    {
+     "amount": 50,
+     "item": "Desc_Rubber_C"
+    },
+    {
+     "amount": 50,
+     "item": "Desc_HighSpeedWire_C"
+    }
+   ]
+  },
+  "Build_GeneratorNuclear_C": {
+   "name": "Nuclear Power Plant",
+   "parts": [
+    {
+     "amount": 10,
+     "item": "Desc_ComputerSuper_C"
+    },
+    {
+     "amount": 25,
+     "item": "Desc_ModularFrameHeavy_C"
+    },
+    {
+     "amount": 100,
+     "item": "Desc_AluminumPlate_C"
+    },
+    {
+     "amount": 200,
+     "item": "Desc_Cable_C"
+    },
+    {
+     "amount": 250,
+     "item": "Desc_Cement_C"
+    }
+   ]
+  },
+  "Build_HadronCollider_C": {
+   "name": "Particle Accelerator",
+   "parts": [
+    {
+     "amount": 10,
+     "item": "Desc_MotorLightweight_C"
+    },
+    {
+     "amount": 10,
+     "item": "Desc_ComputerSuper_C"
+    },
+    {
+     "amount": 25,
+     "item": "Desc_ModularFrameFused_C"
+    },
+    {
+     "amount": 50,
+     "item": "Desc_CoolingSystem_C"
+    },
+    {
+     "amount": 500,
+     "item": "Desc_HighSpeedWire_C"
+    }
+   ]
+  },
+  "Build_ManufacturerMk1_C": {
+   "name": "Manufacturer",
+   "parts": [
+    {
+     "amount": 10,
+     "item": "Desc_Motor_C"
+    },
+    {
+     "amount": 20,
+     "item": "Desc_ModularFrame_C"
+    },
+    {
+     "amount": 50,
+     "item": "Desc_Plastic_C"
+    },
+    {
+     "amount": 50,
+     "item": "Desc_Cable_C"
+    }
+   ]
+  },
+  "Build_MinerMk1_C": {
+   "name": "Miner Mk.1",
+   "parts": [
+    {
+     "amount": 1,
+     "item": "BP_ItemDescriptorPortableMiner_C"
+    },
+    {
+     "amount": 10,
+     "item": "Desc_IronPlate_C"
+    },
+    {
+     "amount": 10,
+     "item": "Desc_Cement_C"
+    }
+   ]
+  },
+  "Build_MinerMk2_C": {
+   "name": "Miner Mk.2",
+   "parts": [
+    {
+     "amount": 2,
+     "item": "BP_ItemDescriptorPortableMiner_C"
+    },
+    {
+     "amount": 10,
+     "item": "Desc_SteelPlateReinforced_C"
+    },
+    {
+     "amount": 20,
+     "item": "Desc_SteelPipe_C"
+    },
+    {
+     "amount": 10,
+     "item": "Desc_ModularFrame_C"
+    }
+   ]
+  },
+  "Build_MinerMk3_C": {
+   "name": "Miner Mk.3",
+   "parts": [
+    {
+     "amount": 3,
+     "item": "BP_ItemDescriptorPortableMiner_C"
+    },
+    {
+     "amount": 50,
+     "item": "Desc_SteelPipe_C"
+    },
+    {
+     "amount": 5,
+     "item": "Desc_ComputerSuper_C"
+    },
+    {
+     "amount": 10,
+     "item": "Desc_ModularFrameFused_C"
+    },
+    {
+     "amount": 3,
+     "item": "Desc_MotorLightweight_C"
+    }
+   ]
+  },
+  "Build_OilPump_C": {
+   "name": "Oil Extractor",
+   "parts": [
+    {
+     "amount": 15,
+     "item": "Desc_Motor_C"
+    },
+    {
+     "amount": 20,
+     "item": "Desc_SteelPlateReinforced_C"
+    },
+    {
+     "amount": 60,
+     "item": "Desc_Cable_C"
+    }
+   ]
+  },
+  "Build_OilRefinery_C": {
+   "name": "Refinery",
+   "parts": [
+    {
+     "amount": 10,
+     "item": "Desc_Motor_C"
+    },
+    {
+     "amount": 10,
+     "item": "Desc_SteelPlateReinforced_C"
+    },
+    {
+     "amount": 30,
+     "item": "Desc_SteelPipe_C"
+    },
+    {
+     "amount": 20,
+     "item": "Desc_CopperSheet_C"
+    }
+   ]
+  },
+  "Build_Packager_C": {
+   "name": "Packager",
+   "parts": [
+    {
+     "amount": 20,
+     "item": "Desc_SteelPlate_C"
+    },
+    {
+     "amount": 10,
+     "item": "Desc_Rubber_C"
+    },
+    {
+     "amount": 10,
+     "item": "Desc_Plastic_C"
+    }
+   ]
+  },
+  "Build_PipeStorageTank_C": {
+   "name": "Fluid Buffer",
+   "parts": [
+    {
+     "amount": 10,
+     "item": "Desc_CopperSheet_C"
+    },
+    {
+     "amount": 5,
+     "item": "Desc_ModularFrame_C"
+    }
+   ]
+  },
+  "Build_PipelineJunction_Cross_C": {
+   "name": "Pipeline Junction",
+   "parts": [
+    {
+     "amount": 5,
+     "item": "Desc_CopperSheet_C"
+    }
+   ]
+  },
+  "Build_QuantumEncoder_C": {
+   "name": "Quantum Encoder",
+   "parts": [
+    {
+     "amount": 20,
+     "item": "Desc_MotorLightweight_C"
+    },
+    {
+     "amount": 20,
+     "item": "Desc_ComputerSuper_C"
+    },
+    {
+     "amount": 50,
+     "item": "Desc_CoolingSystem_C"
+    },
+    {
+     "amount": 50,
+     "item": "Desc_TimeCrystal_C"
+    },
+    {
+     "amount": 100,
+     "item": "Desc_FicsiteMesh_C"
+    }
+   ]
+  },
+  "Build_ResourceSink_C": {
+   "name": "AWESOME Sink",
+   "parts": [
+    {
+     "amount": 15,
+     "item": "Desc_IronPlateReinforced_C"
+    },
+    {
+     "amount": 30,
+     "item": "Desc_Cable_C"
+    },
+    {
+     "amount": 45,
+     "item": "Desc_Cement_C"
+    }
+   ]
+  },
+  "Build_SmelterMk1_C": {
+   "name": "Smelter",
+   "parts": [
+    {
+     "amount": 5,
+     "item": "Desc_IronRod_C"
+    },
+    {
+     "amount": 8,
+     "item": "Desc_Wire_C"
+    }
+   ]
+  },
+  "Build_StorageContainerMk1_C": {
+   "name": "Storage Container",
+   "parts": [
+    {
+     "amount": 10,
+     "item": "Desc_IronPlate_C"
+    },
+    {
+     "amount": 10,
+     "item": "Desc_IronRod_C"
+    }
+   ]
+  },
+  "Build_WaterPump_C": {
+   "name": "Water Extractor",
+   "parts": [
+    {
+     "amount": 20,
+     "item": "Desc_CopperSheet_C"
+    },
+    {
+     "amount": 10,
+     "item": "Desc_IronPlateReinforced_C"
+    },
+    {
+     "amount": 10,
+     "item": "Desc_Rotor_C"
+    }
+   ]
+  }
+ },
  "extractors": {
   "Build_FrackingExtractor_C": {
    "id": "Build_FrackingExtractor_C",

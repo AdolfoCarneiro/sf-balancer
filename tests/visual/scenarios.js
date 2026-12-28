@@ -214,6 +214,14 @@ export const scenarios = [
     },
   },
   {
+    name: 'builder-construcao', path: '/?debug=1', viewport: DESKTOP, clearStore: BUILDER_STORE, store: TOUR_SEEN,
+    actions: async pg => { await builderReady(pg); await pg.click('.pl-cs-btn'); await pg.waitForSelector('.pl-cs[open]'); await pg.waitForTimeout(300); },
+  },
+  {
+    name: 'builder-construcao-celular', path: '/?debug=1', viewport: MOBILE, clearStore: BUILDER_STORE, store: TOUR_SEEN,
+    actions: async pg => { await builderReady(pg); await pg.click('.pl-cs-btn'); await pg.waitForSelector('.pl-cs[open]'); await pg.waitForTimeout(300); },
+  },
+  {
     // Celular: a Montar com a folha de baixo recolhida (sem seleção).
     name: 'builder-celular', path: '/?debug=1', viewport: MOBILE, clearStore: BUILDER_STORE, store: TOUR_SEEN, actions: async pg => { await builderReady(pg); },
   },

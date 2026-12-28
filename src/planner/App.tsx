@@ -24,6 +24,8 @@ import { blockName } from './ui/format.ts';
 const data = game as unknown as GameData;
 // O modal da ligação traz a bancada da página Balancer (passo a passo, 3D): só baixa na primeira vez que abre.
 const LigacaoModal = lazy(() => import('./ui/LigacaoModal.tsx').then(m => ({ default: m.LigacaoModal })));
+// O modo construção: só baixa quando abre.
+const BuildMode = lazy(() => import('./ui/BuildMode.tsx').then(m => ({ default: m.BuildMode })));
 // Gancho de teste da rede de segurança (ErrorBoundary): window.__sfPlannerCrash = true quebra o render; só com ?debug=1
 // ou no servidor de desenvolvimento.
 const DEBUG = import.meta.env.DEV || new URLSearchParams(location.search).get('debug') === '1';
@@ -34,6 +36,7 @@ export function App({ nav, active }: { nav: Nav; active: boolean }) {
   const lang = nav.lang;
   const { factory: f, dispatch, canUndo, canRedo, shareUrl, lib, libOps } = usePlanner(data);
   const [libsOpen, setLibsOpen] = useState(false);
+  const [building, setBuilding] = useState(false);
   if (DEBUG && (window as unknown as { __sfPlannerCrash?: boolean }).__sfPlannerCrash) throw new Error('debug: __sfPlannerCrash');
   // O fluxo: no worker, com cache por componente; enquanto calcula, o último pronto.
   const { flow, pending } = useFlowState(f, data);
@@ -158,7 +161,8 @@ export function App({ nav, active }: { nav: Nav; active: boolean }) {
       <Header nav={nav} status={status} canUndo={canUndo} canRedo={canRedo}
         onUndo={() => dispatch({ type: 'undo' })} onRedo={() => dispatch({ type: 'redo' })} shareUrl={shareUrl}
         view={view} onView={setView} onImportFile={setImpFile}
-        factoryName={lib.items.find(e => e.id === lib.current)?.name ?? ''} onFactories={() => setLibsOpen(true)} />
+        factoryName={lib.items.find(e => e.id === lib.current)?.name ?? ''} onFactories={() => setLibsOpen(true)}
+        onBuild={f.blocks.length ? () => setBuilding(true) : null} />
       <BalanceBar balance={balance} data={data} onGo={goProblem} nameOf={nameOfBlock} />
       <div className="pl-body" style={openStage ? { display: 'none' } : undefined}>
         <MapView ref={mapRef} view={view} factory={f} flow={flow} data={data} lang={lang} meioList={meioList} results={meioResults} selection={selection}
@@ -168,6 +172,13 @@ export function App({ nav, active }: { nav: Nav; active: boolean }) {
       {openStage && openRows && (
         <StageView key={openStage.id} block={openStage} stage={openRows.stage} factory={f} flow={flow}
           data={openRows.data} dispatch={dispatch} onClose={() => setOpenStage(null)} />
+      )}
+      {building && (
+        <Suspense fallback={null}>
+          <BuildMode key={lib.current} factory={f} flow={flow} pending={pending} results={meioResults} data={data} lang={lang}
+            id={lib.current} ids={lib.items.map(e => e.id)} name={lib.items.find(e => e.id === lib.current)?.name ?? ''}
+            onOpenLig={openLig} onClose={() => setBuilding(false)} />
+        </Suspense>
       )}
       {ligMeio && (
         <Suspense fallback={null}>
