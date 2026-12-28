@@ -207,8 +207,11 @@ function LigPanel({ meio, factory: f, flow, data, chip, results, onSeeLig, onSwa
         <li className="pl-prow"><span className="pl-prow-n"><span>{t('plLigMontagem')}</span></span><b>{info.kind}</b></li>
       </ul>
       {label?.short && <p className="pl-why pl-why-deficit"><span>{t('plChipShort')}</span></p>}
-      <LigActions meio={meio} info={info} result={result} onSee={() => onSeeLig(meio.id)}
-        onSwap={key => onSwap(meio.id, key)} onUnlink={() => onUnlink(meio.id)} />
+      {/* Com o mini painel aberto no mapa, o CSS esconde estes: seriam os mesmos botões duas vezes na tela. */}
+      <div className="pl-lig-acts">
+        <LigActions meio={meio} info={info} result={result} onSee={() => onSeeLig(meio.id)}
+          onSwap={key => onSwap(meio.id, key)} onUnlink={() => onUnlink(meio.id)} />
+      </div>
     </>
   );
 }

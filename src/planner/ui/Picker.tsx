@@ -86,8 +86,8 @@ export function Picker({ data, filter, x, y, area, onPick, onClose }: Props) {
         onMouseDown={ev => ev.preventDefault()} onClick={() => pick(e)} onMouseMove={() => { if (i !== active) setActive(i); }}>
         {/* O prédio e o item lado a lado, no mesmo tamanho (como o nó do Modeler): Oil Extractor e Resource Well se separam. */}
         <span className="pl-pick-ic">
-          {e.badge && <Icon src={e.badge} size={30} />}
-          <Icon src={e.icon} size={30} />
+          {e.badge && <Icon src={e.badge} size={26} />}
+          <Icon src={e.icon} size={26} />
         </span>
         <span className="pl-pick-body"><b>{e.title}</b>{e.sub && <span className="pl-pick-sub">{e.sub}</span>}</span>
       </li>

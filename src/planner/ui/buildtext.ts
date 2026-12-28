@@ -42,6 +42,14 @@ export function stepTitle(s: BuildStep, d: GameData): string {
   }
 }
 
+// A linha da lista: um passo, ou as fileiras de um bloco juntas ("42 × Refinery em 6 fileiras").
+export function lineTitle(line: BuildStep[], d: GameData): string {
+  const s = line[0];
+  if (line.length === 1 || s.kind !== 'row') return stepTitle(s, d);
+  const n = line.reduce((a, x) => a + (x.kind === 'row' ? x.machines : 0), 0);
+  return t('plCsRows', times(n, buildingName(d, s.building)), fmt(line.length, 0));
+}
+
 export function stepDetails(s: BuildStep, d: GameData): string[] {
   const rate = (item: ItemId, r: number) => rateText(d.items[item], r);
   switch (s.kind) {

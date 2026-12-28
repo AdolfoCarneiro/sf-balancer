@@ -169,6 +169,16 @@ export function buildPlan(f: Factory, flow: FlowResult, results: Map<string, Mei
   ]);
 }
 
+// Como a lista mostra os passos: as fileiras seguidas de um bloco numa linha só, o resto um a um.
+export function listLines(steps: BuildStep[]): BuildStep[][] {
+  const out: BuildStep[][] = [];
+  for (const s of steps) {
+    const last = out[out.length - 1];
+    if (s.kind === 'row' && last?.[0].kind === 'row') last.push(s); else out.push([s]);
+  }
+  return out;
+}
+
 // Peças para levar: o custo dos passos, do maior para o menor, e os prédios somados.
 export function buildParts(steps: BuildStep[], d: GameData): { items: { item: ItemId; amount: number }[]; builds: { id: BuildingId; count: number }[] } {
   const items = new Map<ItemId, number>(), builds = new Map<BuildingId, number>();

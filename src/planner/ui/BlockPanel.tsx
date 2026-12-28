@@ -96,6 +96,9 @@ export function BlockPanel({ block: b, flow, factory: f, data, rect, place, onPl
   );
   const building = buildingOf(b, data);
   const title = isSource(b) ? data.items[b.item]?.name ?? b.item : blockName(b, data);
+  // Um botão cheio só no painel: o primeiro conserto do problema mais sério. Entrada por ligar é o normal de quem está
+  // montando, então fica discreta.
+  const lead = (['deficit', 'stalled', 'surplus'] as const).map(k => ports.find(p => p.kind === k)).find(Boolean);
   const runFix = (p: PortState, x: Fix) => (x.action ? dispatch(x.action) : onCreate(p));
   const fixText = (p: PortState, x: Fix) => {
     switch (x.key) {
@@ -149,7 +152,7 @@ export function BlockPanel({ block: b, flow, factory: f, data, rect, place, onPl
             {fixes.length > 0 && (
               <div className="pl-fixes" data-tour="panel-fixes">
                 {fixes.map((x, i) => (
-                  <button key={x.key} type="button" className={'pl-btn' + (i === 0 ? ' pl-primary' : '')}
+                  <button key={x.key} type="button" className={'pl-btn' + (i === 0 && p === lead ? ' pl-primary' : '')}
                     title={x.key === 'plFixReduce' && p.side === 'out' ? t('plFixReduceTip') : undefined}
                     onClick={() => runFix(p, x)}>{fixText(p, x)}</button>
                 ))}

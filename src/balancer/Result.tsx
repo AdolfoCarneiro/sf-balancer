@@ -1,6 +1,6 @@
 // O resultado do plano: as alternativas, o desenho do fluxo da escolhida, o balanço de cada linha, o passo a passo, o
 // balancer (ou a doadora dividida) e as peças de cada trecho.
-import { Fragment, memo, type CSSProperties, type KeyboardEvent, type MouseEvent } from 'react';
+import { Fragment, memo, type CSSProperties, type KeyboardEvent, type MouseEvent, useState } from 'react';
 import { t, srcTag, dstTag, fmt } from '../i18n/index.js';
 import { sizeParts, lineComp, summarizeRates, describeTree, balancerCandidates, rankDesigns, designPieces, designName, planFor, regroupSteps, clockHint } from '../logic/index.js';
 import { cap1 } from './balancerSvg.js';
@@ -30,6 +30,8 @@ interface Props {
 
 export const Result = memo(function Result({ p, alt, item, blueprints, onSelect, onOpen }: Props) {
   const alts: Alt[] = p.alternatives;
+  // Tela estreita: só a escolhida, para o desenho vir logo; o botão abre as outras (no desktop o CSS mostra todas).
+  const [more, setMore] = useState(false);
   // O bloco do balancer (ou da doadora) no desenho abre a montagem dele.
   const openIn = (e: MouseEvent | KeyboardEvent) => {
     const k = (e.target as Element).closest?.('[data-open-bal]')?.getAttribute('data-open-bal');
@@ -44,9 +46,14 @@ export const Result = memo(function Result({ p, alt, item, blueprints, onSelect,
         <aside>
           <h2 className="section-title">{t('alts')}<Tip k="tipAlts" /></h2>
           <p className="lead">{t('altsLead')}</p>
-          <div className="alts" role="radiogroup" aria-label={t('alts')}>
-            {alts.map((a, i) => <AltCard key={a.key} a={a} first={i === 0} on={a.key === alt.key} onSelect={onSelect} />)}
+          <div className={'alts' + (more ? '' : ' folded')} role="radiogroup" aria-label={t('alts')}>
+            {alts.map((a, i) => <AltCard key={a.key} a={a} first={i === 0} on={a.key === alt.key} onSelect={k => { onSelect(k); setMore(false); }} />)}
           </div>
+          {alts.length > 1 && (
+            <button type="button" className="pbtn alts-more" aria-expanded={more} onClick={() => setMore(!more)}>
+              {more ? t('altsLess') : t('altsMore', fmt(alts.length - 1, 0))}
+            </button>
+          )}
         </aside>
         <section>
           <h2 className="section-title">{alt.title}<Tip k="tipFlow" /></h2>

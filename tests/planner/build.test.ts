@@ -11,7 +11,7 @@ import { meioResult, type MeioResult } from '../../src/planner/model/meioresult.
 import { flowView } from '../../src/planner/model/ligacao.ts';
 import { stagePieces } from '../../src/planner/model/layout.ts';
 import { solvedStage } from '../../src/planner/model/solved.ts';
-import { PART, buildOrder, buildParts, buildPlan, cleanDone, nextStep, putDone, type BuildStep } from '../../src/planner/model/build.ts';
+import { PART, buildOrder, buildParts, buildPlan, cleanDone, listLines, nextStep, putDone, type BuildStep } from '../../src/planner/model/build.ts';
 import { vf } from './fixtures.ts';
 
 const data = game as unknown as GameData;
@@ -135,4 +135,12 @@ test('próximo passo e o que foi feito', () => {
   assert.deepEqual(cleanDone({ a: ['1', 2, '1'], b: 3 }), { a: ['1'] });
   assert.deepEqual(putDone({ a: ['1'], old: ['2'] }, 'b', ['3'], ['a', 'b']), { a: ['1'], b: ['3'] });
   assert.deepEqual(putDone({ a: ['1'] }, 'a', [], ['a']), {});
+});
+
+test('lista: as fileiras de um bloco numa linha só, sem perder passo', () => {
+  const steps = plan(caso1()).groups[0].steps, lines = listLines(steps);
+  assert.equal(lines[0].length, 6);
+  assert.ok(lines.slice(1).every(l => l.length === 1 && l[0].kind !== 'row'));
+  assert.deepEqual(lines.flat(), steps);
+  assert.deepEqual(listLines([]), []);
 });

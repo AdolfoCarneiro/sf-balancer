@@ -266,6 +266,8 @@
   input[type="checkbox"]:checked { background: var(--ficsit); border-color: var(--ficsit); }
   input[type="radio"]:checked { border-color: var(--ficsit); }
   input[type="checkbox"]:checked::before, input[type="radio"]:checked::before { transform: scale(1); }
+  input[type="checkbox"]:indeterminate { border-color: var(--ficsit); }
+  input[type="checkbox"]:indeterminate::before { transform: scale(1); clip-path: inset(38% 8%); background: var(--ficsit); }
   input[type="checkbox"]:hover:not(:disabled), input[type="radio"]:hover:not(:disabled),
   label:hover > input[type="checkbox"]:not(:disabled), label:hover > input[type="radio"]:not(:disabled) { border-color: var(--ficsit); }
   input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outline: 2px solid var(--ficsit); outline-offset: 2px; }

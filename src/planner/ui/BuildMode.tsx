@@ -4,13 +4,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { fmt, t } from '../../i18n/index.js';
 import type { Lang } from '../../shell/site.ts';
-import { BUILD_STORE, buildParts, buildPlan, cleanDone, nextStep, putDone, type BuildGroup, type BuildStep } from '../model/build.ts';
+import { BUILD_STORE, buildParts, buildPlan, cleanDone, listLines, nextStep, putDone, type BuildGroup, type BuildStep } from '../model/build.ts';
 import { chosenAlt, type MeioResult } from '../model/meioresult.ts';
 import type { FlowResult } from '../model/solve.ts';
 import type { Factory, GameData } from '../model/types.ts';
 import { useFlowView } from '../meios.ts';
 import { iconUrl } from './icons.ts';
-import { buildingName, groupIcon, groupName, stepDetails, stepIcon, stepTitle } from './buildtext.ts';
+import { buildingName, groupIcon, groupName, lineTitle, stepDetails, stepIcon, stepTitle } from './buildtext.ts';
 
 interface Props {
   factory: Factory; flow: FlowResult; pending: boolean; results: Map<string, MeioResult | null>; data: GameData; lang: Lang;
@@ -78,13 +78,18 @@ export function BuildMode(props: Props) {
   const left = (scoped ? scoped.steps : steps).filter(s => !done.has(s.key));
   const total = buildParts(left, data);
 
-  useEffect(() => { list.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' }); }, [step?.key, tab]);
+  // Só quando a lista rola sozinha (desktop): no celular quem rola é a tela toda, e isto tiraria o passo de vista.
+  useEffect(() => {
+    const el = list.current;
+    if (el && getComputedStyle(el).overflowY === 'auto') el.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' });
+  }, [step?.key, tab]);
 
   const save = (next: ReadonlySet<string>) => {
     setDone(next);
     try { localStorage.setItem(BUILD_STORE, JSON.stringify(putDone(readAll(), id, next, ids))); } catch { /* sem storage */ }
   };
-  const mark = (key: string, on: boolean) => { const n = new Set(done); n.delete(key); if (on) n.add(key); save(n); return n; };
+  const markAll = (keys: string[], on: boolean) => { const n = new Set(done); for (const k of keys) { n.delete(k); if (on) n.add(k); } save(n); return n; };
+  const mark = (key: string, on: boolean) => markAll([key], on);
   const show = (key: string) => { setCur(key); card.current?.scrollIntoView({ block: 'nearest' }); };
   const finish = () => { if (step) show(nextStep(steps, mark(step.key, true), step.key) ?? step.key); };
   const resize = (n: number) => { setSize(n); try { localStorage.setItem(SIZE_STORE, String(n)); } catch { /* sem storage */ } };
@@ -139,13 +144,15 @@ export function BuildMode(props: Props) {
                 <h3><Icon id={groupIcon(g, f, data)} size={24} /><span>{groupName(g, f, data)}</span>
                   <small>{fmt(g.steps.filter(s => done.has(s.key)).length, 0)}/{fmt(g.steps.length, 0)}</small></h3>
                 <ul>
-                  {g.steps.map(s => {
-                    const title = stepTitle(s, data);
+                  {listLines(g.steps).map(line => {
+                    // Clicar na linha abre a primeira fileira por fazer; a caixa marca (ou desmarca) todas.
+                    const s = line[0], title = lineTitle(line, data), n = line.filter(x => done.has(x.key)).length, all = n === line.length;
                     return (
-                      <li key={s.key} className={done.has(s.key) ? 'done' : undefined} aria-current={s === step ? 'step' : undefined}>
-                        <label><input type="checkbox" checked={done.has(s.key)} disabled={pending || (s.kind === 'link' && !s.ready)} aria-label={title}
-                          onChange={e => mark(s.key, e.target.checked)} /></label>
-                        <button type="button" onClick={() => show(s.key)}>{title}</button>
+                      <li key={s.key} className={all ? 'done' : undefined} aria-current={step && line.includes(step) ? 'step' : undefined}>
+                        <label><input type="checkbox" checked={all} disabled={pending || (s.kind === 'link' && !s.ready)} aria-label={title}
+                          ref={el => { if (el) el.indeterminate = n > 0 && !all; }} onChange={() => markAll(line.map(x => x.key), !all)} /></label>
+                        <button type="button" onClick={() => show((line.find(x => !done.has(x.key)) ?? s).key)}>{title}</button>
+                        {line.length > 1 && <small>{fmt(n, 0)}/{fmt(line.length, 0)}</small>}
                       </li>
                     );
                   })}

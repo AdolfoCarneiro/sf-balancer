@@ -155,7 +155,7 @@ export const scenarios = [
       await builderReady(pg);
       await pg.locator('.pl-view button').nth(1).click();
       await pg.waitForFunction(() => window.__sfPlanner.mode === 'planta');
-      await pg.locator('.pl-map-ctrl .pl-btn').last().click();
+      await pg.locator('.pl-zoom button').last().click();
       await builderReady(pg);
     },
   },

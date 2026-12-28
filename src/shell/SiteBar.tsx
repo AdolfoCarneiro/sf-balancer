@@ -37,6 +37,13 @@ export function SiteBar({ nav, children }: { nav: Nav; children?: ReactNode }) {
           </button>
         ))}
       </div>
+      {/* Celular: o idioma num seletor só, para o topo caber em duas linhas (o CSS mostra um ou outro). */}
+      <label className="pl-lang-one">
+        <span className="pl-flag" dangerouslySetInnerHTML={{ __html: FLAGS[nav.lang] }} />
+        <select value={nav.lang} aria-label={t('langLabel')} onChange={e => nav.onLang(e.target.value as Lang)}>
+          {(LANGS as Lang[]).map(l => <option key={l} value={l} lang={I18N[l].htmlLang} aria-label={I18N[l].langName}>{l.toUpperCase()}</option>)}
+        </select>
+      </label>
     </header>
   );
 }

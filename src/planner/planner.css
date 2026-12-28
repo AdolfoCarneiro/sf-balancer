@@ -26,6 +26,9 @@ body { margin: 0; color: var(--ink); font: 15px/1.5 var(--body); background: var
   .pl-brand { font-size: 16px; }
 }
 .pl-langs button:focus-visible { outline: 2px solid var(--ficsit); outline-offset: 1px; }
+.pl-narrow { display: none; }
+.pl-narrow svg { display: block; }
+.pl-lang-one { display: none; }
 .pl-grow { flex: 1 1 auto; }
 .pl-status { color: var(--ficsit); font-size: 12px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Desktop largo: o topo numa linha só; quem encolhe é o texto do fluxo (com reticências e o texto todo no title). */
@@ -33,11 +36,12 @@ body { margin: 0; color: var(--ink); font: 15px/1.5 var(--body); background: var
   .pl-top { flex-wrap: nowrap; }
   .pl-top > * { flex-shrink: 0; }
   .pl-top > .pl-status { flex: 0 1 auto; }
+  .pl-top > .pl-libs-btn { flex-shrink: 1; min-width: 44px; }
 }
 /* Importar: só o ícone até sobrar largura (o texto fica no aria-label e no title). */
-@media (max-width: 1599px) { .pl-top .pl-import .pl-lbl { display: none; } }
-/* Desfazer/Refazer: só o ícone abaixo de 1366 px, para o texto do fluxo ter onde aparecer. */
-@media (max-width: 1365px) { .pl-top .pl-pair .pl-lbl { display: none; } }
+@media (max-width: 1799px) { .pl-top .pl-import .pl-lbl { display: none; } }
+/* Desfazer/Refazer: só o ícone abaixo de 1580 px, para a linha única caber em notebook nos três idiomas. */
+@media (max-width: 1579px) { .pl-top .pl-pair .pl-lbl { display: none; } }
 .pl-status:empty { display: none; }
 .pl-pair { display: flex; }
 .pl-pair .pl-btn + .pl-btn { border-left: 0; }
@@ -394,11 +398,11 @@ select.pl-field { width: auto; }
 .pl-pick-item b { font: 600 12px var(--display); color: var(--ink); }
 .pl-pick-item img { display: block; }
 .pl-pick-list ul.pl-pick-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 3px; }
-.pl-pick-tile { gap: 8px; min-height: 44px; padding: 5px 8px; }
+.pl-pick-tile { gap: 6px; min-height: 44px; padding: 5px 6px; }
 .pl-pick-ic { flex: none; display: flex; align-items: center; gap: 2px; }
 .pl-pick-ic > img, .pl-pick-ic > .pl-pick-noicon { display: block; }
 .pl-pick-tile b { font-size: 13px; line-height: 1.2; }
-.pl-pick-tile .pl-pick-sub { font-size: 11px; }
+.pl-pick-tile .pl-pick-sub { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pl-pick-title { display: flex; align-items: center; gap: 10px; }
 /* Sobre/FAQ: texto embaixo do mapa (rolando a página), para quem chega pela busca. */
 .pl-about { max-width: 860px; margin: 0 auto; padding: 48px 16px 64px; color: var(--ink-mid); border-top: 1px solid var(--line); }
@@ -534,7 +538,7 @@ select.pl-field { width: auto; }
 .pl-bal-grp { display: flex; flex: none; flex-wrap: nowrap; align-items: center; gap: 12px; }
 .pl-bal-lbl { font: 600 13px var(--display); color: var(--ink-soft); }
 .pl-bal-none { color: var(--ink-dim); }
-.pl-bal-it { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.pl-bal-it { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-mid); font-variant-numeric: tabular-nums; }
 .pl-bal-it img, .pl-bal-noicon { width: 22px; height: 22px; flex: none; }
 .pl-bal-it b { font: 600 14px var(--display); color: var(--ink); }
 .pl-bal-neg b { color: var(--deficit); }
@@ -750,7 +754,9 @@ select.pl-field { width: auto; }
 .pl-cs-group h3 small { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .pl-cs-group ul { list-style: none; padding: 0; }
 .pl-cs-group li { display: flex; align-items: stretch; border-left: 3px solid transparent; }
-.pl-cs-group li[aria-current] { background: var(--plate); border-left-color: var(--ficsit); }
+.pl-cs-group li[aria-current] { background: var(--plate-2); border-left-color: var(--ficsit); }
+.pl-cs-group li[aria-current] button { font-weight: 600; }
+.pl-cs-group li small { flex: none; align-self: center; padding: 0 8px; color: var(--ink-mid); font-variant-numeric: tabular-nums; }
 .pl-cs-group li label { flex: none; display: grid; place-items: center; width: 44px; min-height: 44px; cursor: pointer; }
 .pl-cs-group li input { width: 20px; height: 20px; margin: 0; accent-color: var(--ficsit); }
 .pl-cs-group li button { flex: 1; min-width: 0; padding: 6px 8px 6px 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
@@ -758,7 +764,7 @@ select.pl-field { width: auto; }
 .pl-cs-group li.done button { color: var(--ink-soft); text-decoration: line-through; }
 .pl-cs-group li button:focus-visible, .pl-cs-group li input:focus-visible { outline: 2px solid var(--ficsit); outline-offset: -2px; }
 @media (min-width: 1280px) and (max-width: 1365px) { .pl-top { column-gap: 8px; } }
-@media (max-width: 1599px) { .pl-top .pl-cs-btn .pl-lbl { display: none; } }
+@media (max-width: 1799px) { .pl-top .pl-cs-btn .pl-lbl { display: none; } }
 @media (max-width: 800px) {
   .pl-cs[open] { display: block; overflow-y: auto; }
   .pl-cs-head h2, .pl-cs-acts { grid-column: 1 / -1; }
@@ -768,4 +774,35 @@ select.pl-field { width: auto; }
   .pl-cs-go .pl-btn { flex: 1 1 auto; }
   .pl-cs-main { order: -1; flex-basis: 100% !important; }
   .pl-cs-scroll { overflow: visible; }
+}
+
+/* Celular: o topo em duas linhas (marca, abas e idioma; depois as ações, só com ícone). */
+@media (max-width: 720px) {
+  .pl-wide, .pl-langs, .pl-top .pl-libs-cur { display: none; }
+  .pl-narrow { display: inline; }
+  .pl-top { position: relative; gap: 8px 6px; }
+  .pl-top > * { order: 2; }
+  .pl-top > .pl-brand, .pl-top > .navtabs { order: 0; }
+  .pl-top > .pl-lang-one { order: 1; display: flex; align-items: center; gap: 6px; margin-left: auto; padding-left: 8px; border: 1px solid var(--line); }
+  .pl-lang-one select { min-height: 42px; padding: 0 4px; border: 0; background: var(--bench); color: var(--ink); font: 600 13px var(--display); cursor: pointer; }
+  .pl-lang-one:focus-within { outline: 2px solid var(--ficsit); outline-offset: 1px; }
+  .pl-lang-one .pl-flag svg { opacity: 1; }
+  .pl-top .pl-btn { min-width: 40px; justify-content: center; }
+  .pl-top .pl-primary { margin-left: auto; min-width: 48px; }
+  .pl-top > .pl-copied { position: absolute; right: 12px; top: calc(100% + 8px); z-index: 20; padding: 6px 12px; background: var(--bench); border: 1px solid var(--ok); }
+}
+@media (max-width: 385px) {
+  .pl-top { padding: 8px; gap: 8px 4px; }
+  .pl-top .pl-view button { padding: 0 7px; }
+  .pl-top .pl-btn { min-width: 36px; padding: 0 8px; }
+  .pl-top .pl-primary { min-width: 40px; }
+}
+/* Entrada por ligar: a frase curta e o botão na mesma linha. */
+.pl-why-entry { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
+.pl-why-entry .pl-fixes { flex: none; }
+/* Ações repetidas: com o mini painel da ligação aberto no mapa, o lateral não repete os botões; na etapa, a barra
+   flutuante é só do celular (no desktop o painel ao lado tem as mesmas ações, sempre à vista). */
+@media (min-width: 721px) {
+  .pl-center:has(.pl-chip-pop) ~ .pl-inspector .pl-lig-acts { display: none; }
+  .pl-sv-float { display: none; }
 }
