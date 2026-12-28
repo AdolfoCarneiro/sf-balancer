@@ -1,6 +1,7 @@
 // Esteiras do mapa. Planta: as esteiras em escala (em metros, com a cor do item).
 import { visible, type Camera } from '../../model/map/camera.ts';
 import type { BeltPath, Pt, Rect } from '../../model/map/geo.ts';
+import { bezierAt } from '../../model/map/cards.ts';
 import { BELT } from '../../model/map/sizes.ts';
 import type { MapTheme } from './theme.ts';
 
@@ -32,7 +33,29 @@ export function strokeBelts(w: WorldCtx, belts: BeltPath[], cull: boolean): void
 
 // ---- Montar: esteiras em px de tela (a de cada link vem de linkBezier, em map/cards.ts) ----
 
-export type BeltLook = { color: string; fluid: boolean; short: boolean; selected: boolean; temp?: boolean };
+// img e rate: o item que anda em cima e quanto passa (0 = esteira parada e vazia; null = sem limite).
+export type BeltLook = { color: string; fluid: boolean; short: boolean; selected: boolean; temp?: boolean; img?: HTMLImageElement | null; rate?: number | null };
+type Bezier = [Pt, Pt, Pt, Pt];
+
+// Os itens em cima da esteira, como no jogo: todos na mesma velocidade, e mais juntos quanto maior a vazão. O passo em
+// px (a 100 %) é o de uma Mk4 cheia (480/min) para baixo; acima disso já é mais de uma linha e fica no mais junto.
+const RIDE = 25, GAP_MIN = 34, GAP_MAX = 110, SPEED = 1 / 34;
+export const FAR = 0.35;   // escala da Montar abaixo da qual os itens viram o tracejado
+export const rideGap = (rate: number | null): number => (rate === null ? GAP_MIN : Math.min(GAP_MAX, Math.max(GAP_MIN, GAP_MIN * 480 / rate)));
+function drawRiders(ctx: CanvasRenderingContext2D, bz: Bezier, img: HTMLImageElement, rate: number | null, time: number): void {
+  // Distância andada em cada ponto da curva, para os itens andarem na mesma velocidade nas retas e nas curvas.
+  const N = 28, xs: number[] = [bz[0][0]], ys: number[] = [bz[0][1]], ds: number[] = [0];
+  for (let i = 1; i <= N; i++) {
+    const [x, y] = bezierAt(bz, i / N);
+    ds.push(ds[i - 1] + Math.hypot(x - xs[i - 1], y - ys[i - 1])); xs.push(x); ys.push(y);
+  }
+  const gap = rideGap(rate), end = ds[N];
+  for (let d = (time * SPEED) % gap, i = 1; d < end; d += gap) {
+    while (i < N && ds[i] < d) i++;
+    const u = (d - ds[i - 1]) / (ds[i] - ds[i - 1] || 1);
+    ctx.drawImage(img, xs[i - 1] + (xs[i] - xs[i - 1]) * u - RIDE / 2, ys[i - 1] + (ys[i] - ys[i - 1]) * u - RIDE / 2 - 1, RIDE, RIDE);
+  }
+}
 
 // Curva cúbica de a (saindo na direção da) até b (chegando na direção db), como o beltPath do protótipo: as alças
 // medem metade da distância no eixo da porta, no mínimo 30 px.
@@ -44,25 +67,34 @@ export function beltCurve(a: Pt, da: Pt, b: Pt, db: Pt): Path2D {
   return p;
 }
 
-// Três traços: casca escura (12 px), borda na cor do item (10 px) e o tracejado claro (3 px) andando com o tempo.
-// Fluido: sem casca, o tracejado azul do cano. Com falta na ponta de lá: coral.
-export function strokeBelt(ctx: CanvasRenderingContext2D, path: Path2D, look: BeltLook, time: number, th: MapTheme): void {
+// Esteira: sombra, os dois trilhos na cor do item e a borracha escura no meio, com os itens andando em cima (bz: a curva
+// deles). Sem ícone, sem a curva ou de muito longe (far), o tracejado claro no lugar dos itens. Fluido: o cano, com um fio
+// de luz e o tracejado azul por dentro. Com falta na ponta de lá: coral.
+export function strokeBelt(ctx: CanvasRenderingContext2D, path: Path2D, look: BeltLook, time: number, th: MapTheme, bz?: Bezier, far = false): void {
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   const a = ctx.globalAlpha;
   if (look.fluid) {
-    ctx.strokeStyle = look.selected ? th.ficsit : '#1f4f78'; ctx.lineWidth = look.selected ? 12 : 9; ctx.stroke(path);
+    ctx.strokeStyle = look.selected ? th.ficsit : th.beltCase; ctx.lineWidth = 17; ctx.stroke(path);
+    ctx.strokeStyle = '#2a628f'; ctx.lineWidth = 13; ctx.stroke(path);
+    ctx.strokeStyle = '#123752'; ctx.lineWidth = 7; ctx.stroke(path);
     ctx.strokeStyle = look.short ? th.deficit : th.holo; ctx.lineWidth = 4;
     ctx.setLineDash([10, 8]); ctx.lineDashOffset = -time / 40; ctx.stroke(path);
     ctx.setLineDash([]); ctx.lineDashOffset = 0;
     return;
   }
-  ctx.strokeStyle = look.selected ? th.ficsit : th.beltCase; ctx.lineWidth = look.selected ? 16 : 12;
+  const wide = !!bz && !!look.img && !far && !look.temp;
+  ctx.strokeStyle = look.selected ? th.ficsit : th.beltCase; ctx.lineWidth = wide ? (look.selected ? 24 : 21) : look.selected ? 16 : 12;
   if (look.temp) ctx.globalAlpha = a * 0.8;
   ctx.stroke(path);
   ctx.globalAlpha = a * (look.short || look.temp ? 1 : 0.55);
-  ctx.strokeStyle = look.short ? th.deficit : look.temp ? th.lineHi : look.color; ctx.lineWidth = 10; ctx.lineCap = 'butt';
+  ctx.strokeStyle = look.short ? th.deficit : look.temp ? th.lineHi : look.color; ctx.lineWidth = wide ? 18 : 10; ctx.lineCap = 'butt';
   ctx.stroke(path);
   ctx.globalAlpha = a;
+  if (bz && look.img && !far && !look.temp) {
+    ctx.strokeStyle = th.beltRubber; ctx.lineWidth = 14; ctx.stroke(path);
+    if (look.rate !== 0) drawRiders(ctx, bz, look.img, look.rate ?? null, time);
+    return;
+  }
   ctx.strokeStyle = look.temp ? th.ficsit : look.short ? th.deficitInk : th.ink; ctx.lineWidth = 3;
   ctx.setLineDash([5, 7]); ctx.lineDashOffset = -time / 40;
   ctx.stroke(path);

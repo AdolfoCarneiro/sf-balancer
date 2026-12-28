@@ -55,8 +55,8 @@ export function stepDetails(s: BuildStep, d: GameData): string[] {
   switch (s.kind) {
     case 'row': return [
       ...(s.note ? [t(s.note === 'idle' ? 'plCsIdle' : 'plCsUnbounded')] : []),
-      ...(s.recipe ? [t('plCsRecipe', s.recipe)] : []), ...(s.fuel ? [t('plCsFuel', itemName(d, s.fuel))] : []),
-      t('plCsClock', fmt(s.clock, 4)), ...(s.pitch ? [t('plCsPitch', fmt(s.pitch))] : []), t('plCsSize', fmt(s.w, 0), fmt(s.h, 0)),
+      ...(s.fuel ? [t('plCsFuel', itemName(d, s.fuel))] : []),
+      ...(Math.abs(s.clock - 100) > 1e-6 ? [t('plCsClock', fmt(s.clock, 4))] : []), ...(s.pitch ? [t('plCsPitch', fmt(s.pitch))] : []), t('plCsSize', fmt(s.w, 0), fmt(s.h, 0)),
       ...(s.mw ? [t('plCsPower', fmt(s.mw))] : []),
     ];
     case 'belt': {

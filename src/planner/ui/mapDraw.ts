@@ -14,7 +14,7 @@ import type { PortState } from '../model/portstate.ts';
 import type { Scene } from '../model/map/scene.ts';
 import type { ItemId, StageId } from '../model/types.ts';
 import type { MapLayers } from '../model/map/layers.ts';
-import { beltCurve, drawFans, strokeBelt, type WorldCtx } from './draw/belts.ts';
+import { FAR, beltCurve, drawFans, strokeBelt, type WorldCtx } from './draw/belts.ts';
 import { drawCard, drawMontarFloor, type CardText } from './draw/cards.ts';
 import { drawChips } from './draw/chips.ts';
 import { drawPlantLabels, makeLabels } from './draw/labels.ts';
@@ -133,7 +133,8 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, view: Vie
       const short = !!lab?.short && o.portState(l.to, 'in', l.item)?.kind === 'deficit';
       const [p0, p1, p2, p3] = bz.map(kPt), path = new Path2D();
       path.moveTo(p0[0], p0[1]); path.bezierCurveTo(p1[0], p1[1], p2[0], p2[1], p3[0], p3[1]);
-      strokeBelt(ctx, path, { color: o.colors[l.item] ?? th.flow, fluid: o.fluid(l.item), short, selected: o.selected.has(c.meio) }, o.time, th);
+      strokeBelt(ctx, path, { color: o.colors[l.item] ?? th.flow, fluid: o.fluid(l.item), short, selected: o.selected.has(c.meio), img: o.icon(l.item), rate: l.rate },
+        o.time, th, [p0, p1, p2, p3], k < FAR);
     }
     ctx.restore();
     // Cartões.
@@ -155,7 +156,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, view: Vie
   const chipRects = chips.map(c => ({ x: c.x - c.w / 2, y: c.y - c.h / 2, w: c.w, h: c.h }));
   ctx.save(); ctx.scale(k, k);
   const portLabels = drawPorts(ctx, ports.map(kPort), o, vk, hk, now, chipRects).map(kRect);
-  drawChips(ctx, chips, o);
+  drawChips(ctx, chips, o, t < 0.5 && k >= FAR);
   ctx.restore();
 
   // Planta: placas de nome, medidas e a régua.

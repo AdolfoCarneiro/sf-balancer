@@ -167,9 +167,7 @@ function ManyPanel({ ids, stageName, selArea: box, areaEdited, onAreaReset, view
     <>
       <h2 className="pl-insp-title">{t('plSelMany', n)}</h2>
       {box && <p className="pl-insp-sub">{t(areaEdited ? 'plSelSizeEdited' : 'plSelSize')}: <b>{sizeText(box)}</b></p>}
-      {box && view === 'planta' && <p className="pl-note">{t('plSelAreaHint')}</p>}
       {areaEdited && <button type="button" className="pl-btn" onClick={onAreaReset}>{t('plSelAreaReset')}</button>}
-      <p className="pl-note">{t('plSelManyHint')}</p>
       <ul className="pl-sel-list">
         {ids.map(id => <li key={id}>{stageName(id)}</li>)}
       </ul>
@@ -178,10 +176,9 @@ function ManyPanel({ ids, stageName, selArea: box, areaEdited, onAreaReset, view
         <button type="button" className="pl-btn" onClick={onCopy} title="Ctrl+C">{t('plCopy')}</button>
         <button type="button" className="pl-btn" onClick={onDuplicate} title="Ctrl+D">{t('plDuplicate')}</button>
         <button type="button" className="pl-btn" onClick={onPaste} title="Ctrl+V">{t('plPaste')}</button>
-        <button type="button" className="pl-btn" onClick={() => onSplit(ids)}>{t('plSplit')}</button>
+        <button type="button" className="pl-btn" onClick={() => onSplit(ids)} title={t('plSplitHint')}>{t('plSplit')}</button>
         <button type="button" className="pl-btn" onClick={onClearSel}>{t('plSelClear')}</button>
       </div>
-      <p className="pl-note">{t('plSplitHint')}</p>
     </>
   );
 }
@@ -203,7 +200,7 @@ function LigPanel({ meio, factory: f, flow, data, chip, results, onSeeLig, onSwa
       <ul className="pl-prows">
         <li className="pl-prow"><span className="pl-prow-n"><span>{t('plLigPasses')}</span></span>
           <b>{info.rate === null ? info.rateS : rateText(info.it, info.rate)}</b></li>
-        <li className="pl-prow"><span className="pl-prow-n"><span>{t('plLigLines')}</span><small>{t('plLigLinesSub')}</small></span><b>{lines}</b></li>
+        <li className="pl-prow"><span className="pl-prow-n"><span>{t('plLigLines')}</span></span><b>{lines}</b></li>
         <li className="pl-prow"><span className="pl-prow-n"><span>{t('plLigMontagem')}</span></span><b>{info.kind}</b></li>
       </ul>
       {label?.short && <p className="pl-why pl-why-deficit"><span>{t('plChipShort')}</span></p>}
@@ -234,7 +231,10 @@ function Overview(p: Props & { nameOf: (id: string) => string }) {
     onFocus({ x, y, w: 0, h: 0 });
     setNext((next + 1) % n);
   };
+  // Falta e sobra em uma linha; a frase inteira só para o que precisa de explicação.
   const why = (q: PortState) => {
+    if (q.amount !== null && q.kind === 'deficit') return t('plPortDeficit', rateText(data.items[q.item], q.amount));
+    if (q.amount !== null && q.kind === 'surplus') return t('plPortSurplus', rateText(data.items[q.item], q.amount));
     const s = problemSentence(q, f, flow, data);
     return s ? t(s.key, ...s.args.map(a => (typeof a === 'number' ? fmt(a) : a))) : '';
   };
@@ -258,7 +258,7 @@ function Overview(p: Props & { nameOf: (id: string) => string }) {
         <div><dt>{t('plMapTotalBlocks')}</dt><dd>{fmt(blocks, 0)}</dd></div>
         <div><dt>{t('plMapTotalMachines')}</dt><dd>{fmt(machines, 0)}</dd></div>
       </dl>
-      <h3 className="pl-insp-h">{t('plMapWarnings')}</h3>
+      {hasWarn && <h3 className="pl-insp-h">{t('plMapWarnings')}</h3>}
       {hasWarn
         ? (
           <ul className="pl-map-warns" data-tour="panel-warns">
@@ -283,12 +283,11 @@ function Overview(p: Props & { nameOf: (id: string) => string }) {
             {n > 0 && <li><button type="button" onClick={goCrossing}><span>{t('plMapCrossings', fmt(n, 0))}</span></button></li>}
           </ul>
         )
-        : <p className="pl-note" data-tour="panel-warns">{t('plMapNoWarnings')}</p>}
+        : null}
       <div className="pl-insp-hrow">
         <h3 className="pl-insp-h" id="pl-map-blocks">{t('plMapBlocks')}</h3>
         {f.blocks.length > 0 && <button type="button" className="pl-btn" onClick={p.onSelectAll}>{t('plSelAll')}</button>}
       </div>
-      {f.blocks.length > 0 && <p className="pl-note">{t('plMapListHint')}</p>}
       {f.blocks.length
         ? (
           <ul className="pl-map-blocks" data-tour="panel-blocks" aria-labelledby="pl-map-blocks">

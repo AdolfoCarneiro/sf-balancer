@@ -1,10 +1,10 @@
   :root {
     --paper: #0d2136;
-    --plate: #15324f;
+    --plate: #16365a;
     --grid: #1a3858;
     --grid-fine: #13304c;
     --ink: #e4eef8;
-    --ink-dim: #8eabc6;
+    --ink-dim: #9ab4cd;
     --line: #2d5176;
     --ficsit: #ff9b3d;
     --flow: #e4eef8;
@@ -15,7 +15,7 @@
     --holo: #6fe3ff;
     /* Loop travado no planner: amarelo de faixa de perigo (o travado comum fica no laranja FICSIT) */
     --lock: #ffd84a;
-    --bench: #0a1b2d;
+    --bench: #081828;
     /* Piso do Blueprint Designer na planta: chapa mais clara que o fundo, grade clara, borda quase branca */
     --bp-floor: #1b3550;
     --bp-line: rgba(226, 240, 252, .42);
@@ -31,7 +31,16 @@
     --surplus-bg: #123a3c;
     --ink-mid: #c3d3e3;
     --ink-soft: #9fb6cc;
-    --plate-2: #13314f;
+    --plate-2: #1a3f66;
     --view-on: #1d4670;
+    /* Relevo: a luz vem de cima. Botão e placa têm um fio claro no topo e um escuro embaixo, em vez de contorno; campo é
+       um rebaixo. O contorno fica para o que está selecionado ou com foco, e o laranja cheio para a ação principal. */
+    --btn: #18385a;
+    --btn-hi: #20496f;
+    --well: #071524;
+    --raise: inset 0 1px 0 rgba(190, 220, 250, .16), inset 0 -1px 0 rgba(3, 10, 20, .5);
+    --raise-hot: inset 0 1px 0 rgba(255, 240, 215, .55), inset 0 -2px 0 rgba(120, 52, 0, .4);
+    --sunk: inset 0 2px 3px rgba(2, 8, 16, .55), inset 0 0 0 1px rgba(120, 165, 205, .22);
+    --float: 0 1px 2px rgba(2, 8, 16, .5), 0 8px 22px rgba(2, 8, 16, .42);
     color-scheme: dark;
   }

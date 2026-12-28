@@ -116,7 +116,7 @@ export function ChipPopover({ meio, label, result, factory: f, flow, data, popRe
       onKeyDown={onKey} onPointerDown={e => e.stopPropagation()} onWheel={e => e.stopPropagation()}>
       <h3>{icon && <img src={icon} alt="" width={26} height={26} />}<span>{kind}</span></h3>
       <p>
-        {t('plChipSentence', rateS, ofS, item, info.from, info.to)}
+        {t('plChipOf', rateS, ofS)}
         {label?.short && <> <b className="pl-chip-pop-short">{t('plChipShort')}</b></>}
       </p>
       <LigActions meio={meio} info={info} result={result} seeRef={see} onSee={onSee} onSwap={onSwap} onUnlink={onUnlink} />

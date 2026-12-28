@@ -25,19 +25,20 @@ const plateOf = (x, y, stroke, w, boxH) => `<polygon points="${x},${y} ${x + w -
 export const flowHasLoop = a => a.groups.some(g => g.mode === 'loop') || /loop/.test(a.bal?.design.kind || '');
 
 // Legenda do desenho do fluxo (a página Balancer e o modal da ligação do builder): fluido, ou esteiras e peças.
-export const flowLegend = (fluid, loop) => fluid
+// a: a alternativa desenhada; com ela, a legenda só explica o que está no desenho.
+export const flowLegend = (fluid, loop, a = null) => fluid
     ? `<span><i style="background:var(--flow)"></i>${t('lgMain')}</span>
             <span><i class="held"></i>${t('lgHeld')}</span>
             <span><i class="piece"></i>${t('lgJunction')}</span>`
     : `<span><i style="background:var(--flow)"></i>${t('lgMain')}</span>
-            <span><i style="background:var(--donor)"></i>${t('lgDonor')}</span>
-            <span><i style="background:var(--ficsit)"></i>${t('lgExcess')}</span>
-            <span><i style="background:var(--sink)"></i>${t('lgSink')}</span>
-            <span><i class="held"></i>${t('lgHeld')}</span>
+            ${!a || a.view.groups.length ? `<span><i style="background:var(--donor)"></i>${t('lgDonor')}</span>` : ''}
+            ${!a || a.pieces.smart ? `<span><i style="background:var(--ficsit)"></i>${t('lgExcess')}</span>` : ''}
+            ${!a || a.sinkRate > 0.05 ? `<span><i style="background:var(--sink)"></i>${t('lgSink')}</span>` : ''}
+            ${!a || a.held > 0.05 ? `<span><i class="held"></i>${t('lgHeld')}</span>` : ''}
             ${loop ? `<span><i class="loopi"></i>${t('lgLoopBack')}</span>` : ''}
-            <span>${PIECE_ICON.splitter('2/3')}${t('lgSplitter')}</span>
-            <span>${PIECE_ICON.merger}${t('lgMerger')}</span>
-            <span>${PIECE_ICON.smart}${t('lgSmart')}</span>`;
+            ${!a || a.pieces.splitters ? `<span>${PIECE_ICON.splitter('2/3')}${t('lgSplitter')}</span>` : ''}
+            ${!a || a.pieces.mergers ? `<span>${PIECE_ICON.merger}${t('lgMerger')}</span>` : ''}
+            ${!a || a.pieces.smart ? `<span>${PIECE_ICON.smart}${t('lgSmart')}</span>` : ''}`;
 
 export function flowSvg(p, a) {
   p = planFor(p, a);

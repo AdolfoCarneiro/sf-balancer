@@ -21,7 +21,8 @@ export interface CardText {
 export interface CardLook { selected: boolean; hover: boolean; lock: boolean; bad: boolean; flash: number }
 
 // TOP: a faixa do nome; FOOT: a de baixo (prédio, Alt e clock).
-const TOP = 26, FOOT = 22, ICON = 40, PAD_X = 12;
+// CUT: o canto cortado.
+const TOP = 26, FOOT = 22, ICON = 46, PAD_X = 12, CUT = 12;
 // Ícone pequeno no canto de baixo do ícone grande, num disco da cor da chapa (s: lado do ícone grande).
 function drawBadge(ctx: CanvasRenderingContext2D, img: HTMLImageElement | null, x: number, y: number, s: number, th: MapTheme): void {
   if (!img) return;
@@ -40,16 +41,28 @@ export function drawCard(ctx: CanvasRenderingContext2D, vb: ViewBlock, c: CardTe
   ctx.scale(kx, ky);
 
   // Chapa e borda (selecionado: laranja 2 px com um anel por fora; travado: amarela tracejada; falta: coral).
-  ctx.fillStyle = th.plate2;
-  ctx.fillRect(0, 0, W, H);
+  // Placa com o canto de cima cortado (como as placas da casa), sombra embaixo e a luz vindo de cima.
+  const plate = (g: number) => {
+    const c = CUT + g * 0.4;
+    ctx.beginPath(); ctx.moveTo(-g, -g); ctx.lineTo(W + g - c, -g); ctx.lineTo(W + g, -g + c); ctx.lineTo(W + g, H + g); ctx.lineTo(-g, H + g); ctx.closePath();
+  };
+  ctx.fillStyle = 'rgba(3, 9, 18, .38)';
+  ctx.save(); ctx.translate(0, 5); plate(1); ctx.fill(); ctx.restore();
+  const face = ctx.createLinearGradient(0, 0, 0, H);
+  face.addColorStop(0, th.cardTop); face.addColorStop(1, th.cardLow);
+  ctx.fillStyle = face; plate(0); ctx.fill();
   ctx.lineWidth = (look.selected ? 2 : 1) * px;
   ctx.strokeStyle = look.selected ? th.ficsit : look.lock ? th.lock : look.bad ? th.deficit : look.hover ? th.lineHi : th.line;
   if (look.lock && !look.selected) ctx.setLineDash([6 * px, 4 * px]);
-  ctx.strokeRect(0, 0, W, H);
+  plate(0); ctx.stroke();
   ctx.setLineDash([]);
+  if (!look.selected && !look.lock) {
+    ctx.strokeStyle = 'rgba(200, 226, 250, .28)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(1, 1); ctx.lineTo(W - CUT, 1); ctx.lineTo(W - 1, CUT); ctx.stroke();
+  }
   if (look.selected) {
     ctx.lineWidth = 2 * px;
-    ctx.strokeRect(-4 * px, -4 * px, W + 8 * px, H + 8 * px);
+    plate(4 * px); ctx.stroke();
   }
   if (look.flash > 0) {
     const g = (1 - look.flash) * 22 * px;
@@ -66,9 +79,8 @@ export function drawCard(ctx: CanvasRenderingContext2D, vb: ViewBlock, c: CardTe
   // portas encolhem com o cartão, então a folga é a mesma em qualquer zoom).
   const portPad = PORT_D / 2 + 6;
   const padL = c.ins.length ? portPad : PAD_X, padR = c.outs.length ? portPad : PAD_X, inner = W - padL - padR;
-  ctx.fillStyle = th.bench;
+  ctx.fillStyle = 'rgba(5, 15, 27, .55)';
   ctx.fillRect(0, H - FOOT, W, FOOT);
-  ctx.fillStyle = th.line; ctx.fillRect(0, H - FOOT, W, 1);
 
   ctx.textBaseline = 'alphabetic';
   if (c.title) {
@@ -141,7 +153,10 @@ export function drawCard(ctx: CanvasRenderingContext2D, vb: ViewBlock, c: CardTe
 // padrão, em vez de um fillRect por ponto (perto de 30 mil por quadro no zoom mínimo).
 let floorTile: { key: string; pat: CanvasPattern; n: number } | null = null;
 export function drawMontarFloor(ctx: CanvasRenderingContext2D, cam: { x: number; y: number; zoom: number }, vw: number, vh: number, th: MapTheme): void {
-  ctx.fillStyle = th.paper;
+  // Mesa iluminada: mais clara no meio da tela, para os cartões terem de onde saltar.
+  const lit = ctx.createRadialGradient(vw / 2, vh * 0.42, 0, vw / 2, vh * 0.42, Math.hypot(vw, vh) * 0.58);
+  lit.addColorStop(0, th.floorLit); lit.addColorStop(1, th.bench);
+  ctx.fillStyle = lit;
   ctx.fillRect(0, 0, vw, vh);
   const k = cam.zoom / MONTAR_REF, step = 6, f = step * cam.zoom;   // f: px de tela entre dois pontos
   if (24 * k < 8) return;

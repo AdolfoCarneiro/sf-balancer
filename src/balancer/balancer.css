@@ -136,10 +136,12 @@
   .alt.sel { background: #1d4269; }
   .alt.sel::before { background: var(--ficsit); }
   .alt:focus-visible { outline: 2px solid var(--ficsit); outline-offset: -2px; }
-  .alts-more { display: none; }
+  .alts-more { display: block; width: 100%; min-height: 44px; margin-top: 8px; }
+  .alts-more.few { display: none; }
+  .alts.folded .alt:nth-child(n + 4):not(.sel) { display: none; }
   @media (max-width: 1100px) {
     .alts.folded .alt:not(.sel) { display: none; }
-    .alts-more { display: block; width: 100%; min-height: 44px; margin-top: 8px; }
+    .alts-more.few { display: block; }
   }
   .alt-title { font: 600 16px/1.25 var(--display); display: block; }
   .alt-sub { display: block; color: var(--ink-dim); font-size: 13px; margin-top: 2px; }
@@ -274,4 +276,36 @@
   .dlg-body { padding: 18px; }
 
   .site-foot { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; color: var(--ink-dim); }
+
+  /* Acabamento, igual ao da Fábrica: relevo no lugar de contorno; campo rebaixado; a escolhida acesa. */
+  .plate, .sheet, .cat { box-shadow: var(--raise); }
+  .field { background: var(--well); border-color: transparent; box-shadow: var(--sunk); }
+  .field:hover { border-color: var(--line); }
+  .field.drives { box-shadow: var(--sunk), inset 0 -3px 0 var(--ficsit); }
+  .field.invalid { border-color: var(--sink); }
+  .sheet { border-color: transparent; background: linear-gradient(#0f2a46, #0a1d31); }
+  .alt { background: #12304f; }
+  .alt.sel { background: linear-gradient(#26588a, #1a426a); }
+  .alt:hover:not(.sel) { background: #193d63; }
 }
+
+.bal-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.scenbar .links { display: inline-flex; gap: 18px; margin-left: auto; }
+.scenbar .links a { color: var(--ink-mid); font: 600 14px var(--display); text-underline-offset: 4px; text-decoration-color: var(--line); }
+.scenbar .links a:hover { color: var(--ink); text-decoration-color: var(--ficsit); }
+.bal-page .sheet { padding-bottom: 18px; }
+.work .pair { margin-top: 20px; }
+@media (min-width: 1101px) { .work .pair { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+/* Com mouse, os "?" dos campos só acendem na placa em uso; no toque ficam sempre. */
+@media (hover: hover) {
+  #form .tip { opacity: 0; transition: opacity .12s; }
+  #form .plate:hover .tip, #form .plate:focus-within .tip, #form .tip:focus-visible, #form .tip[aria-expanded="true"] { opacity: 1; }
+}
+.fold { margin-top: 20px; }
+.fold > summary { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px; background: #12304f; box-shadow: var(--raise); font: 600 17px var(--display); cursor: pointer; list-style: none; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::before { content: ""; width: 7px; height: 7px; border: solid var(--ficsit); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+.fold[open] > summary::before { transform: rotate(45deg); }
+.fold > summary:hover { background: #193d63; }
+.fold > summary:focus-visible { outline: 2px solid var(--ficsit); outline-offset: 2px; }
+.fold > :not(summary) { margin-top: 16px; }

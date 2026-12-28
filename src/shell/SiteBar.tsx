@@ -23,7 +23,7 @@ export function SiteBar({ nav, children }: { nav: Nav; children?: ReactNode }) {
   };
   return (
     <header className="pl-top">
-      <div className="pl-brand">SF Balancer</div>
+      <div className="pl-brand"><img src="/favicon.svg" alt="" width={28} height={28} />SF Balancer</div>
       <nav className="navtabs" aria-label={t('navAria')}>
         {tab('factory', 'navFactory')}
         {tab('balancer', 'navBalancer')}

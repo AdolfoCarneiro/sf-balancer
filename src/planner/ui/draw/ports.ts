@@ -67,6 +67,8 @@ export function drawPorts(ctx: CanvasRenderingContext2D, ports: ViewPort[], o: D
       ctx.beginPath(); ctx.arc(p.x, p.y, r + 12, 0, Math.PI * 2); ctx.stroke();
       ctx.globalAlpha = a;
     }
+    ctx.beginPath(); ctx.arc(p.x, p.y + 3, r + 1, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(3, 9, 18, .4)'; ctx.fill();
     ctx.beginPath(); ctx.arc(p.x, p.y, r - RING / 2, 0, Math.PI * 2);
     ctx.fillStyle = L.fill; ctx.fill();
     ctx.lineWidth = RING; ctx.strokeStyle = src ? th.ficsit : L.ring;
@@ -103,9 +105,7 @@ export function drawPorts(ctx: CanvasRenderingContext2D, ports: ViewPort[], o: D
     ctx.fillStyle = L.bg;
     ctx.fillRect(x, y, w, LABEL_H);
     ctx.strokeStyle = L.ring; ctx.lineWidth = 1;
-    if (L.dash) ctx.setLineDash([4, 3]);
-    ctx.strokeRect(x + 0.5, y + 0.5, w - 1, LABEL_H - 1);
-    ctx.setLineDash([]);
+    if (L.dash) { ctx.setLineDash([4, 3]); ctx.strokeRect(x + 0.5, y + 0.5, w - 1, LABEL_H - 1); ctx.setLineDash([]); }
     ctx.fillStyle = L.ink; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillText(s, x + 8, y + LABEL_H / 2 + 1);
     placed.push({ x, y, w, h: LABEL_H });

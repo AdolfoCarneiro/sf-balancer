@@ -57,8 +57,8 @@ export function Header({ nav, status, canUndo, canRedo, onUndo, onRedo, shareUrl
         aria-label={t('plCsTitle')} title={onBuild ? t('plCsTitle') : t('plCsEmpty')}>
         {ico('M2 4l1.5 1.5L6 3M2 9l1.5 1.5L6 8M2 14l1.5 1.5L6 13M9 4.5h7M9 9.5h7M9 14.5h7')}<span className="pl-lbl">{t('plCs')}</span>
       </button>
-      <button type="button" className="pl-btn pl-primary" data-tour="share" onClick={share} aria-label={t('plShare')} title={t('plShare')}>
-        <span className="pl-narrow">{ico('M9 11V2M5.5 5.5L9 2l3.5 3.5M3 9v7h12V9')}</span><span className="pl-wide">{t('plShare')}</span></button>
+      <button type="button" className="pl-btn pl-share" data-tour="share" onClick={share} aria-label={t('plShare')} title={t('plShare')}>
+        <span>{ico('M9 11V2M5.5 5.5L9 2l3.5 3.5M3 9v7h12V9')}</span><span className="pl-wide">{t('plShare')}</span></button>
       <span className="pl-copied" aria-live="polite">{copied ? t('plCopied') : ''}</span>
       {manual && <input className="pl-url" readOnly value={manual} aria-label={t('plShareLink')} onFocus={e => e.currentTarget.select()} ref={el => el?.select()} />}
     </SiteBar>

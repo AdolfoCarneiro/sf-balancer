@@ -36,7 +36,9 @@ body { margin: 0; color: var(--ink); font: 15px/1.5 var(--body); background: var
   .pl-top { flex-wrap: nowrap; }
   .pl-top > * { flex-shrink: 0; }
   .pl-top > .pl-status { flex: 0 1 auto; }
-  .pl-top > .pl-libs-btn { flex-shrink: 1; min-width: 44px; }
+  .pl-top > .pl-libs-btn { flex-shrink: 1; min-width: 130px; }
+  .pl-libs-btn svg { flex: none; }
+  .pl-top > .pl-status { flex-shrink: 20; }
 }
 /* Importar: só o ícone até sobrar largura (o texto fica no aria-label e no title). */
 @media (max-width: 1799px) { .pl-top .pl-import .pl-lbl { display: none; } }
@@ -788,14 +790,14 @@ select.pl-field { width: auto; }
   .pl-lang-one:focus-within { outline: 2px solid var(--ficsit); outline-offset: 1px; }
   .pl-lang-one .pl-flag svg { opacity: 1; }
   .pl-top .pl-btn { min-width: 40px; justify-content: center; }
-  .pl-top .pl-primary { margin-left: auto; min-width: 48px; }
+  .pl-top .pl-share { margin-left: auto; min-width: 48px; }
   .pl-top > .pl-copied { position: absolute; right: 12px; top: calc(100% + 8px); z-index: 20; padding: 6px 12px; background: var(--bench); border: 1px solid var(--ok); }
 }
 @media (max-width: 385px) {
   .pl-top { padding: 8px; gap: 8px 4px; }
   .pl-top .pl-view button { padding: 0 7px; }
   .pl-top .pl-btn { min-width: 36px; padding: 0 8px; }
-  .pl-top .pl-primary { min-width: 40px; }
+  .pl-top .pl-share { min-width: 40px; }
 }
 /* Entrada por ligar: a frase curta e o botão na mesma linha. */
 .pl-why-entry { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
@@ -806,3 +808,87 @@ select.pl-field { width: auto; }
   .pl-center:has(.pl-chip-pop) ~ .pl-inspector .pl-lig-acts { display: none; }
   .pl-sv-float { display: none; }
 }
+
+/* ---- Acabamento: relevo no lugar de contorno (tokens --btn, --raise, --sunk, --float) ---- */
+.pl-btn, .pl-map-ctrl .pl-layers-btn, .pl-zoom button, .pl-sv-zoom .pl-btn, .pl-sv-float .pl-btn, .pl-pick-back, .pl-sv-auto { background: var(--btn); border-color: transparent; box-shadow: var(--raise); transition: background-color .12s; }
+.pl-btn:hover:not(:disabled), .pl-map-ctrl .pl-layers-btn:hover, .pl-zoom button:hover, .pl-sv-zoom .pl-btn:hover, .pl-pick-back:hover { background: var(--btn-hi); border-color: transparent; }
+.pl-btn:active:not(:disabled), .pl-zoom button:active { box-shadow: var(--sunk); }
+.pl-btn:disabled { opacity: 1; color: #6f8dab; background: rgba(24, 56, 90, .35); box-shadow: none; }
+.pl-btn.pl-primary, .pl-map-add { background: var(--ficsit); box-shadow: var(--raise-hot); }
+.pl-btn.pl-primary:hover:not(:disabled), .pl-map-add:hover { background: #ffb062; filter: none; }
+.pl-btn.pl-primary:disabled { background: #6d563f; color: #c9b8a6; }
+.pl-btn.pl-danger { color: #ff98a3; }
+.pl-btn[aria-pressed="true"] { border-color: var(--ficsit); }
+.pl-field input, .pl-field select, select.pl-field, .pl-pick-in, .pl-sv-chip { background: var(--well); border-color: transparent; box-shadow: var(--sunk); }
+.pl-field input:hover, .pl-field select:hover { border-color: var(--line); }
+
+/* Topo: a marca com o símbolo, a aba da página como a peça encaixada (fio laranja) e o resto quieto. */
+.pl-top { background: linear-gradient(#0e2540, #091a2c); }
+.pl-brand { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); }
+.pl-brand img { display: block; }
+.navtabs, .pl-view, .pl-langs { padding: 3px; gap: 3px; background: var(--well); border: 0; box-shadow: var(--sunk); }
+.navtabs a, .pl-view button, .pl-langs button { min-height: 38px; border: 0; }
+.navtabs a[aria-current="page"], .pl-view button[aria-pressed="true"], .pl-langs button[aria-pressed="true"] { background: var(--btn-hi); color: #fff; box-shadow: var(--raise); }
+.navtabs a[aria-current="page"] { box-shadow: var(--raise), inset 0 -3px 0 var(--ficsit); }
+.navtabs a:hover:not([aria-current]), .pl-view button:hover:not([aria-pressed="true"]) { background: rgba(32, 73, 111, .5); }
+
+/* Balanço: os números primeiro; os grupos separados por espaço e um fio. */
+.pl-bal { background: #0c2036; gap: 0; }
+.pl-bal-probs { background: #0c2036; box-shadow: -10px 0 10px -4px #0c2036; }
+.pl-bal-grp { padding-right: 20px; margin-right: 20px; border-right: 1px solid rgba(120, 165, 205, .22); min-height: 30px; }
+.pl-bal-grp:has(+ .pl-bal-probs) { border-right: 0; }
+.pl-bal-it b { font-size: 15.5px; }
+.pl-bal-it img { width: 26px; height: 26px; }
+.pl-bal-pb { border-color: transparent; font-family: var(--display); }
+.pl-bal-pb.def { background: var(--deficit); color: #2a0b0b; }
+.pl-bal-pb.sur { background: var(--surplus-bg); }
+.pl-bal-pb.def, .pl-bal-pb.sur, .pl-bal-pb.zero { border-color: transparent; }
+.pl-bal-pb.def, .pl-bal-pb.sur { box-shadow: var(--raise); }
+
+/* Mapa: o que flutua tem sombra. */
+.pl-help .pl-btn, .pl-panel-toggle, .pl-map-ctrl .pl-layers-btn, .pl-zoom { box-shadow: var(--raise), var(--float); }
+.pl-chip-pop, .pl-pick, .pl-help-menu { box-shadow: 0 0 0 1px rgba(120, 165, 205, .28), 0 18px 44px rgba(2, 8, 16, .6); }
+
+/* Painel: placas com relevo, título com ar, sem fio em cada título. */
+.pl-inspector, .pl-sv-panel { background: linear-gradient(#0c2138, #081828 320px); }
+.pl-insp-title { font-size: 22px; }
+.pl-insp-h { margin-top: 14px; font-size: 15px; }
+.pl-insp-h::after, .pl-sv-lbl::after, .pl-pick-h::after { display: none; }
+.pl-prow, .pl-nums > div, .pl-map-block, .pl-sv-beltbtn, .pl-sv-model, .pl-pick-card, .pl-malt { box-shadow: var(--raise); }
+.pl-map-block, .pl-sv-model { border-color: transparent; }
+
+/* Modo construção: o passo de agora é o cartaz da tela. */
+.pl-cs { background: radial-gradient(120% 90% at 30% 20%, #143050, #081828); }
+.pl-cs-card { background: linear-gradient(#20496f, #16365a); border-top: 0; box-shadow: var(--raise), var(--float); padding: 24px; clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%); }
+.pl-cs-now { gap: 20px; margin-bottom: 8px; }
+.pl-cs-now > img { width: 96px; height: 96px; }
+.pl-cs-now h3 { font-size: 1.9em; line-height: 1.12; text-wrap: balance; }
+.pl-cs-go { margin: 8px -24px -24px; padding: 14px 24px 24px; bottom: -24px; background: #16365a; }
+.pl-cs-go .pl-btn { min-height: 52px; }
+.pl-cs-card .pl-btn:not(.pl-primary) { background: #0e2843; }
+.pl-cs-card .pl-btn:not(.pl-primary):hover:not(:disabled) { background: #0a2038; }
+.pl-cs-parts li { border-bottom-color: rgba(120, 165, 205, .2); }
+.pl-cs-parts b { font: 700 1.15em var(--display); }
+.pl-cs-head progress { height: 12px; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 2px), transparent 0) 0 0 / calc(100% / var(--n, 1)) 100%; mask: linear-gradient(90deg, #000 calc(100% - 2px), transparent 0) 0 0 / calc(100% / var(--n, 1)) 100%; }
+.pl-cs-group h3 { border-bottom-color: rgba(120, 165, 205, .25); }
+@media (max-width: 800px) {
+  .pl-cs-now > img { width: 68px; height: 68px; }
+  .pl-cs-now h3 { font-size: 1.5em; }
+  .pl-cs-card { padding: 18px; }
+  .pl-cs-go { margin: 8px -18px -18px; padding: 12px 18px 18px; bottom: 0; }
+}
+@media (max-width: 720px) { .pl-brand img { display: none; } .pl-view button { min-width: 40px; } .pl-top .navtabs, .pl-top .pl-view { padding: 0; } .navtabs a, .pl-view button { min-height: 44px; } .pl-lang-one { border: 0 !important; background: var(--btn); box-shadow: var(--raise); } .pl-lang-one select { background: transparent; } .pl-lang-one option { background: var(--bench); } }
+@media (prefers-reduced-motion: reduce) { .pl-btn, .pl-zoom button { transition: none; } }
+.pl-btn.pl-panel-toggle { border-color: transparent; }
+/* Notebook: o Compartilhar só com o ícone, para a linha única caber com folga. */
+@media (max-width: 1439px) { .pl-top .pl-share .pl-wide { display: none; } }
+
+/* Menos texto: a entrada por ligar se resolve na própria linha; os dados do passo são etiquetas curtas. */
+.pl-btn.pl-prow-add { min-width: 36px; min-height: 36px; padding: 0; font-size: 20px; line-height: 1; color: var(--ficsit); background: #0e2843; }
+.pl-cs .pl-cs-facts { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pl-cs .pl-cs-facts.chips { flex-flow: row wrap; gap: 8px; margin-bottom: 8px; }
+.pl-cs-facts.chips li { padding: 5px 11px; background: rgba(5, 15, 27, .42); font: 600 .95em var(--display); }
+/* Ajuda do painel: só o "?", no canto do título. */
+.pl-btn.pl-insp-help { min-height: 44px; margin: -4px -6px -54px 0; z-index: 1; }
+.pl-insp-help .pl-tour-help-t { display: none; }
+.pl-insp-help + .pl-insp-title, .pl-insp-help + .pl-bp-head { padding-right: 52px; }

@@ -104,7 +104,7 @@ export function BuildMode(props: Props) {
           <button type="button" className="pl-btn" disabled={!nDone} onClick={() => { if (confirm(t('plCsResetAsk'))) { save(new Set()); setCur(null); } }}>{t('plCsReset')}</button>
           <button type="button" className="pl-btn" onClick={() => dlg.current?.close()}>{t('plCsClose')}</button>
         </div>
-        <progress value={nDone} max={steps.length || 1} aria-label={t('plCsProgress', fmt(nDone, 0), fmt(steps.length, 0))} />
+        <progress style={{ '--n': steps.length > 60 ? 1 : steps.length || 1 } as React.CSSProperties} value={nDone} max={steps.length || 1} aria-label={t('plCsProgress', fmt(nDone, 0), fmt(steps.length, 0))} />
         <p role="status">{t('plCsProgress', fmt(nDone, 0), fmt(steps.length, 0))}{pending ? ` · ${t('plCsCalc')}` : ''}</p>
       </header>
       <div className="pl-cs-body">
@@ -115,13 +115,12 @@ export function BuildMode(props: Props) {
               <div className="pl-cs-now">
                 <Icon id={stepIcon(step)} size={56} />
                 <div>
-                  <p className="pl-cs-dim">{t('plCsStepOf', fmt(at + 1, 0), fmt(steps.length, 0), groupName(group, f, data))}</p>
                   <h3>{stepTitle(step, data)}</h3>
+                  {!group.meio && <p className="pl-cs-dim">{groupName(group, f, data)}</p>}
                 </div>
               </div>
-              {stepDetails(step, data).map((x, i) => <p key={i}>{x}</p>)}
+              {stepDetails(step, data).length > 0 && <ul className={'pl-cs-facts' + (step.kind === 'row' ? ' chips' : '')}>{stepDetails(step, data).map((x, i) => <li key={i}>{x}</li>)}</ul>}
               {step.kind === 'link' && step.ready && <LinkSteps key={step.key} group={group} props={props} />}
-              {Object.keys(step.build).length > 0 && <h4>{t('plCsParts')}</h4>}
               <Parts steps={[step]} data={data} />
               <div className="pl-cs-go">
                 <button type="button" className="pl-btn" disabled={at <= 0} onClick={() => show(steps[at - 1].key)}>{t('plCsBack')}</button>
@@ -141,8 +140,8 @@ export function BuildMode(props: Props) {
           <div ref={list} className="pl-cs-scroll">
             {tab === 'steps' ? groups.map(g => (
               <section key={g.id} className="pl-cs-group">
-                <h3><Icon id={groupIcon(g, f, data)} size={24} /><span>{groupName(g, f, data)}</span>
-                  <small>{fmt(g.steps.filter(s => done.has(s.key)).length, 0)}/{fmt(g.steps.length, 0)}</small></h3>
+                {!g.meio && <h3><Icon id={groupIcon(g, f, data)} size={24} /><span>{groupName(g, f, data)}</span>
+                  <small>{fmt(g.steps.filter(s => done.has(s.key)).length, 0)}/{fmt(g.steps.length, 0)}</small></h3>}
                 <ul>
                   {listLines(g.steps).map(line => {
                     // Clicar na linha abre a primeira fileira por fazer; a caixa marca (ou desmarca) todas.

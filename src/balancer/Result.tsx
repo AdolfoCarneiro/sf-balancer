@@ -30,7 +30,7 @@ interface Props {
 
 export const Result = memo(function Result({ p, alt, item, blueprints, onSelect, onOpen }: Props) {
   const alts: Alt[] = p.alternatives;
-  // Tela estreita: só a escolhida, para o desenho vir logo; o botão abre as outras (no desktop o CSS mostra todas).
+  // Fechada: as três melhores e a escolhida (na tela estreita, só a escolhida, para o desenho vir logo). O botão abre as outras.
   const [more, setMore] = useState(false);
   // O bloco do balancer (ou da doadora) no desenho abre a montagem dele.
   const openIn = (e: MouseEvent | KeyboardEvent) => {
@@ -45,42 +45,34 @@ export const Result = memo(function Result({ p, alt, item, blueprints, onSelect,
       <div className="work">
         <aside>
           <h2 className="section-title">{t('alts')}<Tip k="tipAlts" /></h2>
-          <p className="lead">{t('altsLead')}</p>
           <div className={'alts' + (more ? '' : ' folded')} role="radiogroup" aria-label={t('alts')}>
             {alts.map((a, i) => <AltCard key={a.key} a={a} first={i === 0} on={a.key === alt.key} onSelect={k => { onSelect(k); setMore(false); }} />)}
           </div>
           {alts.length > 1 && (
-            <button type="button" className="pbtn alts-more" aria-expanded={more} onClick={() => setMore(!more)}>
-              {more ? t('altsLess') : t('altsMore', fmt(alts.length - 1, 0))}
+            <button type="button" className={'pbtn alts-more' + (alts.length > 3 ? '' : ' few')} aria-expanded={more} onClick={() => setMore(!more)}>
+              {more ? t('altsLess') : t('altsMore')}
             </button>
           )}
         </aside>
         <section>
           <h2 className="section-title">{alt.title}<Tip k="tipFlow" /></h2>
-          <p className="lead">{`${alt.sub} ${t(p.fluid ? 'flowLeadPipe' : 'flowLead')}`}</p>
           <div className="sheet">
             <div style={{ display: 'contents' }} onClick={openIn} onKeyDown={openIn} dangerouslySetInnerHTML={{ __html: flowSvg(p, alt) }} />
-            <Html as="div" className="legend" html={flowLegend(p.fluid, flowHasLoop(alt))} />
+            <Html as="div" className="legend" html={flowLegend(p.fluid, flowHasLoop(alt), alt)} />
             {alt.warnings.map((w: string, i: number) => <div key={i} className="warn" style={{ marginTop: 10 }}>{w}</div>)}
-            <div className="titleblock num">
-              <div>{t('tbItem')}<b>{item}</b></div>
-              <div>{t(p.fluid ? 'tbPipe' : 'tbBelt')}<b>{tierLabel(p.input, p.cap)}</b></div>
-              <div>{t('tbMid')}<b>{alt.caseLabel}</b></div>
-            </div>
+          </div>
+          <div className="pair">
+            <section className="plate">
+              <h2 className="section-title">{t('stepsTitle')}</h2>
+              <ol className="steps">{planSteps(p, alt).map((s, i) => <li key={i}>{s}</li>)}</ol>
+            </section>
+            <PiecesTable p={p} a={alt} />
           </div>
         </section>
       </div>
-      <div className="pair">
-        <section className="plate"><h2 className="section-title">{t('balanceTitle')}<Tip k="tipBalance" /></h2><BalanceTable a={alt} /></section>
-        <section className="plate">
-          <h2 className="section-title">{t('stepsTitle')}</h2>
-          <ol className="steps">{planSteps(p, alt).map((s, i) => <li key={i}>{s}</li>)}</ol>
-        </section>
-      </div>
-      <div className="pair">
-        <BalancerSection p={p} a={alt} blueprints={blueprints} onOpen={onOpen} />
-        <PiecesTable p={p} a={alt} />
-      </div>
+      <BalancerSection p={p} a={alt} blueprints={blueprints} onOpen={onOpen} />
+      {/* Conferência, para quem quer os números: recolhida. */}
+      <details className="fold"><summary>{t('balanceTitle')}</summary><BalanceTable a={alt} /></details>
     </>
   );
 });
@@ -91,7 +83,6 @@ function AltCard({ a, first, on, onSelect }: { a: Alt; first: boolean; on: boole
     <button className={'alt' + (on ? ' sel' : '')} type="button" role="radio" aria-checked={on} data-key={a.key} onClick={() => onSelect(a.key)}>
       {first && <span className="rec">{t('recommended')}</span>}
       <span className="alt-title">{a.title}</span>
-      <span className="alt-sub">{a.caseLabel}</span>
       <dl className="stats">
         <div><dt>{t('stFull')}</dt><dd className={a.full ? 'ok' : 'bad'}>{`${fullCount}/${a.dests.size}`}</dd></div>
         <div><dt>{t('stSink')}</dt><dd>{fmt(a.sinkRate)}</dd></div>
@@ -143,7 +134,6 @@ function BalanceTable({ a }: { a: Alt }) {
           </tr>
         ))}
       </tbody></table></div>
-      <p className="hint">{t('balanceHint', fmt(a.sinkRate), a.pieces.sinkBelts, fmt(a.held), fmt(a.extraRate))}</p>
     </>
   );
 }
@@ -190,10 +180,10 @@ function BalancerSection({ p, a, blueprints, onOpen }: { p: Plan; a: Alt; bluepr
   const smart = a.view.feeds.filter((f: any) => f.overflowNode !== null);
   const drains = a.view.drains;
   const title = <h2 className="section-title">{t('lbTitle')}<Tip k="tipLb" /></h2>;
-  if (!groups.length && !smart.length && !drains.length) return <section className="plate">{title}<p className="dim" style={{ margin: 0 }}>{t('lbNone')}</p></section>;
+  if (!groups.length && !smart.length && !drains.length) return null;
   const fl = (e: number) => a.sim.flow[e];
   return (
-    <section className="plate">
+    <section className="plate" style={{ marginTop: 20 }}>
       {title}
       {(smart.length > 0 || drains.length > 0) && (
         <>
@@ -258,7 +248,6 @@ function BalancerSection({ p, a, blueprints, onOpen }: { p: Plan; a: Alt; bluepr
 
 function PiecesTable({ p: base, a }: { p: Plan; a: Alt }) {
   const p = planFor(base, a), shared: number = a.regroup?.shared ?? 0;
-  const conv = p.conv === 'k' ? 'k' : 'k−1';
   const pc = a.pieces;
   const head = <h2 className="section-title">{t('pcTitle')}<Tip k="tipPieces" /></h2>;
   if (p.fluid) {
@@ -272,7 +261,6 @@ function PiecesTable({ p: base, a }: { p: Plan; a: Alt }) {
           <tr><td>{t('rowDist')}</td><td className="l">{summarizeRates(p.dst.lines)}</td><td>{p.distSplitters}</td></tr>
           <tr className="sum"><td>{t('rowTotal')}</td><td></td><td>{p.collectMergers + pc.junctions + p.distSplitters}</td></tr>
         </tbody></table></div>
-        <p className="hint">{t('pcHintPipe', conv)}</p>
       </section>
     );
   }
@@ -280,13 +268,13 @@ function PiecesTable({ p: base, a }: { p: Plan; a: Alt }) {
     <section className="plate">
       {head}
       <div className="tablewrap"><table><tbody>
-        <tr><th>{t('thSection')}</th><th className="l">{t('thLines')}</th><th>{t('thMergers')}</th><th>{t('thSplitters')}</th><th>{t('thSmart')}</th></tr>
-        <tr><td>{t('rowCollect')}</td><td className="l">{summarizeRates(p.src.lines)}{shared > 0 && <> <small>{t('rowCollectSplit', shared)}</small></>}</td><td>{p.collectMergers}</td><td>{shared}</td><td>0</td></tr>
-        <tr><td>{t('rowMid')}</td><td className="l">{a.caseLabel}</td><td>{pc.mergers}</td><td>{pc.splitters}</td><td>{pc.smart}</td></tr>
-        <tr><td>{t('rowDist')}</td><td className="l">{summarizeRates(p.dst.lines)}</td><td>0</td><td>{p.distSplitters}</td><td>0</td></tr>
-        <tr className="sum"><td>{t('rowTotal')}</td><td></td><td>{p.collectMergers + pc.mergers}</td><td>{shared + p.distSplitters + pc.splitters}</td><td>{pc.smart}</td></tr>
+        <tr><th>{t('thSection')}</th><th>{t('thMergers')}</th><th>{t('thSplitters')}</th><th>{t('thSmart')}</th></tr>
+        <tr><td>{t('rowCollect')}</td><td>{p.collectMergers}</td><td>{shared}</td><td>0</td></tr>
+        <tr><td>{t('rowMid')}</td><td>{pc.mergers}</td><td>{pc.splitters}</td><td>{pc.smart}</td></tr>
+        <tr><td>{t('rowDist')}</td><td>0</td><td>{p.distSplitters}</td><td>0</td></tr>
+        <tr className="sum"><td>{t('rowTotal')}</td><td>{p.collectMergers + pc.mergers}</td><td>{shared + p.distSplitters + pc.splitters}</td><td>{pc.smart}</td></tr>
       </tbody></table></div>
-      <p className="hint">{t('pcHint', conv, pc.sinkBelts) + (pc.blueprints ? ` ${t('pcBp', pc.blueprints)}` : '')}</p>
+      {pc.blueprints > 0 && <p className="hint">{t('pcBp', pc.blueprints)}</p>}
     </section>
   );
 }

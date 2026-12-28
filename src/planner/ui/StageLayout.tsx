@@ -118,7 +118,6 @@ export function Overview(p: Props & { perRow: ReactNode }) {
       )}
       {perRow}
       {kind === 'center' && <p className="pl-note">{t('plLayPerRowCenter')}</p>}
-      <p className="pl-note pl-sv-hint">{t('plLaySelectHint')}</p>
       {hasEdits(lay) && <button type="button" className="pl-btn pl-lay-btn" onClick={() => set(resetModel(lay))}>{t('plLayReset')}</button>}
       <div className="pl-sv-lbl">{t('plSvBelts')}</div>
       <ul className="pl-sv-belts">
@@ -178,7 +177,6 @@ export function RowAdjust(p: Props & { i: number }) {
         </div>
         {(e?.dx || e?.dy) ? <button type="button" className="pl-btn pl-lay-btn" onClick={() => set(resetRowPlace(lay, i))}>{t('plLayRowHome')}</button> : null}
       </div>
-      <p className="pl-note">{t('plLayMoveHint')}</p>
       {belts.length > 0 && (
         <>
           <div className="pl-sv-lbl">{t('plLayRowBelts')}</div>

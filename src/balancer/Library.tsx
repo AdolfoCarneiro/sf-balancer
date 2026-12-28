@@ -85,7 +85,6 @@ export const Library = memo(function Library({ lang }: { lang: string }) {
   return (
     <section className="library" id="library" aria-labelledby="libTitle">
       <h2 id="libTitle">{t('libTitle')}</h2>
-      <p className="lead">{t('libLead')}</p>
       <div className="plate gen" id="gen" ref={gen}>
         <div className="fld">
           <div className="cell-head"><label htmlFor="libN">{t('genIn')}</label></div>
@@ -128,7 +127,7 @@ export const Library = memo(function Library({ lang }: { lang: string }) {
               view={lib.view} onView={v => setLib({ view: v })} style={lib.style} onStyle={s => setLib({ style: s, view: null })} marksBox={marks.current} />
           : <p className="lead">{t('invalid')}</p>}
       </div>
-      <div className="learn">
+      <details className="fold"><summary>{t('lbLearnTitle')}</summary><div className="learn">
         <div><h3>{t('lbWhatTitle')}</h3><p>{t('lbWhat')}</p></div>
         <div><h3>{t('lbHowTitle')}</h3><p>{t('lbHow')}</p></div>
         <div><h3>{t('lbWhyTitle')}</h3><p>{t('lbWhy')}</p></div>
@@ -138,16 +137,14 @@ export const Library = memo(function Library({ lang }: { lang: string }) {
           <h3>{t('lbBuildTitle')}</h3>
           <ol>{[1, 2, 3, 4, 5].map(i => <li key={i}>{t('lbBuild' + i)}</li>)}</ol>
         </div>
-      </div>
+      </div></details>
       <div className="catalog">
         <h3>{t('catTitle')}</h3>
-        <p className="lead">{t('catLead')}</p>
         <div className="cat-grid" id="catGrid">
           {catalog.map(({ c, name, svg }) => (
             <div key={c.kind} className="plate cat">
               <div className="thumb" aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />
               <h4>{name}</h4>
-              <p>{t(c.ds)}</p>
               <button type="button" className="pbtn" data-cat={c.kind} onClick={() => openCatalog(c)}>{t('catExample', c.n, c.m)}</button>
             </div>
           ))}
@@ -155,7 +152,6 @@ export const Library = memo(function Library({ lang }: { lang: string }) {
       </div>
       <div className="ready">
         <h3>{t('libReady')}</h3>
-        <p className="lead">{t('libReadyLead')}</p>
         <ul className="nm-list">
           {BALANCER_PAGES.map(([n, m]) => {
             const href = nmPath(lang, n, m);

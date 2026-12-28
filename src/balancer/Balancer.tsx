@@ -287,7 +287,7 @@ export function Balancer({ nav, active }: { nav: Nav; active: boolean }) {
       <div className="wrap">
         <header className="top">
           <div>
-            <h1 className="kicker">{t('kicker')}</h1>
+            <h1 className="kicker bal-sr">{t('kicker')}</h1>
             <input className="item-name" id="item" value={inp.item} aria-label={t('itemAria')} spellCheck={false}
               onChange={e => set({ ...inp, item: e.target.value }, 'soon')} onBlur={settle} />
           </div>
@@ -301,13 +301,8 @@ export function Balancer({ nav, active }: { nav: Nav; active: boolean }) {
             )}
           </dl>
         </header>
-        <p className="intro">
-          <span>{t('intro')}</span>{' '}
-          <span className="links"><a href="#how">{t('howLink')}</a><a href="#library">{t('libLink')}</a></span>
-        </p>
 
         <div className="scenbar" role="group" aria-label={t('scenAria')}>
-          <span className="scen-title"><span>{t('scenTitle')}</span><Tip k="tipScen" /></span>
           <select className="field" id="scenList" aria-label={t('scenAria')} value={scens[+scenSel] ? scenSel : ''} onChange={e => openScen(e.target.value)}>
             <option value="">{t('scenPick')}</option>
             {scens.map((x, i) => <option key={i} value={i}>{x.name}</option>)}
@@ -318,8 +313,8 @@ export function Balancer({ nav, active }: { nav: Nav; active: boolean }) {
           <span className="hist" role="group" aria-label={t('histAria')}>
             <button type="button" className="pbtn" id="undo" aria-label={t('undo')} title={t('undo')} disabled={!canUndo} onClick={() => histStep(-1)}>↶</button>
             <button type="button" className="pbtn" id="redo" aria-label={t('redo')} title={t('redo')} disabled={!canRedo} onClick={() => histStep(1)}>↷</button>
-            <Tip k="tipHist" />
           </span>
+          <span className="links"><a href="#library">{t('libLink')}</a><a href="#how" onClick={() => document.getElementById('how')?.setAttribute('open', '')}>{t('howLink')}</a></span>
           <span className="scen-msg" id="scenMsg" role="status" aria-live="polite">{msg}</span>
         </div>
         <div id="form" onBlur={settle}>

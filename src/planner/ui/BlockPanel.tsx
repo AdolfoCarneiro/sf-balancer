@@ -35,7 +35,7 @@ interface Props {
 const SIDES = [[0, 'plMapSideLeft'], [1, 'plMapSideTop'], [2, 'plMapSideRight'], [3, 'plMapSideBottom']] as const;
 const GAP_MAX = 64;
 const PURITIES: [Purity, string][] = [['impure', 'plPurityImpure'], ['normal', 'plPurityNormal'], ['pure', 'plPurityPure']];
-const EXPLAINED = new Set(['deficit', 'surplus', 'stalled', 'exit', 'entry']);
+const EXPLAINED = new Set(['deficit', 'surplus', 'stalled']);
 
 // O prédio do bloco, na linha abaixo do nome.
 function buildingOf(b: Block, data: GameData): string {
@@ -56,26 +56,26 @@ function stateText(p: PortState, data: GameData): string {
     case 'deficit': return t('plDeficit', n);
     case 'surplus': return t('plHeld', n);
     case 'stalled': return t('plCardStalled');
-    case 'exit': return t('plExit', n);
-    case 'entry': return t('plEntry', n);
+    // Entra de fora e sai da fábrica: a taxa ao lado já diz.
     default: return '';
   }
 }
 
 // each: quanto uma máquina só faz nessa porta (no clock do bloco), embaixo do total.
-function PortRow({ p, data, each }: { p: PortState; data: GameData; each?: number }) {
+// onCreate: entrada por ligar ganha o botão ali mesmo.
+function PortRow({ p, data, each, onCreate }: { p: PortState; data: GameData; each?: number; onCreate?: () => void }) {
   const it = data.items[p.item], url = iconUrl(p.item), st = stateText(p, data);
   return (
     <li className={'pl-prow pl-prow-' + p.kind}>
       {url ? <img src={url} alt="" width={28} height={28} /> : <span className="pl-prow-noic" />}
-      <span className="pl-prow-n">
+      <span className="pl-prow-n" title={each === undefined ? undefined : t('plPerMachineRate', rateText(it, each))}>
         <span>{it?.name ?? p.item}</span>
         {st && <small>{st}</small>}
       </span>
       <span className="pl-prow-r">
         <b>{p.rate === null ? t('plUnbounded') : rateText(it, p.rate)}</b>
-        {each !== undefined && <small>{t('plPerMachineRate', rateText(it, each))}</small>}
       </span>
+      {onCreate && <button type="button" className="pl-btn pl-prow-add" onClick={onCreate} aria-label={`${t('plFixCreate', p.side)}: ${it?.name ?? p.item}`} title={t('plFixCreate', p.side)}>+</button>}
     </li>
   );
 }
@@ -120,7 +120,7 @@ export function BlockPanel({ block: b, flow, factory: f, data, rect, place, onPl
         <div>
           <h2 className="pl-insp-title">{title}</h2>
           <div className="pl-insp-sub">{building || blockName(b, data)}</div>
-          <div className="pl-insp-sub">{t('plMapBlockSize')}: {sizeText(rect)}</div>
+          {view === 'planta' && <div className="pl-insp-sub">{sizeText(rect)}</div>}
         </div>
       </div>
       {badges.length > 0 && (
@@ -131,7 +131,7 @@ export function BlockPanel({ block: b, flow, factory: f, data, rect, place, onPl
       {ins.length > 0 && (
         <section className="pl-bp-ports" aria-labelledby="pl-bp-in">
           <h3 className="pl-insp-h" id="pl-bp-in">{t('plPanelIn')}</h3>
-          <ul className="pl-prows">{ins.map(p => <PortRow key={p.item} p={p} data={data} each={each.get('in:' + p.item)} />)}</ul>
+          <ul className="pl-prows">{ins.map(p => <PortRow key={p.item} p={p} data={data} each={each.get('in:' + p.item)} onCreate={p.kind === 'entry' ? () => onCreate(p) : undefined} />)}</ul>
         </section>
       )}
       {outs.length > 0 && (
@@ -148,7 +148,8 @@ export function BlockPanel({ block: b, flow, factory: f, data, rect, place, onPl
         const fixes = fixesFor(p, f, flow, data, fixAt(p));
         return (
           <div key={p.side + p.item} className={'pl-why pl-why-' + p.kind}>
-            <p>{t(s.key, ...args)}</p>
+            {/* Falta e sobra já estão na linha da porta; a frase fica para o que precisa de explicação. */}
+            {s.key !== 'plWhySurplus' && s.key !== 'plWhyDeficit' && <p>{t(s.key, ...args)}</p>}
             {fixes.length > 0 && (
               <div className="pl-fixes" data-tour="panel-fixes">
                 {fixes.map((x, i) => (
@@ -259,7 +260,7 @@ function RecipeFields({ b, bf, f, data, dispatch }: { b: RecipeBlock; bf: BlockF
       <NumField label={t('plClock')} value={b.clock} valid={n => n >= 1 && n <= 250} className="pl-row"
         onCommit={n => dispatch({ type: 'setClock', id: b.id, clock: n })} bad={t('plClockBad')} />
       {solidOuts.length > 0 && (
-        <fieldset className="pl-collect">
+        <fieldset className="pl-collect" title={t('plCollectHint')}>
           <legend className="pl-insp-h">{t('plCollect')}</legend>
           {solidOuts.map(x => (
             <label key={x.item} className="pl-check">
@@ -268,7 +269,6 @@ function RecipeFields({ b, bf, f, data, dispatch }: { b: RecipeBlock; bf: BlockF
               <span>{data.items[x.item]?.name ?? x.item}</span>
             </label>
           ))}
-          <p className="pl-note">{t('plCollectHint')}</p>
         </fieldset>
       )}
     </>

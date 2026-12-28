@@ -8,9 +8,8 @@ export const Guide = memo(function Guide(_: { lang: string }) {
   const faq = [1, 2, 3, 4, 5, 6];
   return (
     <>
-      <section className="guide" id="how" aria-labelledby="howTitle">
-        <h2 id="howTitle">{t('guideTitle')}</h2>
-        <p className="lead">{t('guideLead')}</p>
+      <details className="guide fold" id="how">
+        <summary>{t('guideTitle')}</summary>
         <div className="segs">
           {(['Collect', 'Mid', 'Dist'] as const).map(k => (
             <div key={k} className="plate"><span className="seg-n">{t(`g${k}N`)}</span><h3>{t(`g${k}Title`)}</h3><p>{t(`g${k}`)}</p></div>
@@ -43,7 +42,7 @@ export const Guide = memo(function Guide(_: { lang: string }) {
             </details>
           ))}
         </div>
-      </section>
+      </details>
       <footer className="site-foot">
         <a href="https://github.com/AdolfoCarneiro/sf-balancer">{t('footSource')}</a>
         <span>{t('footLicense')}</span>

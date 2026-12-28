@@ -143,8 +143,8 @@ export function Workbench(p: BenchProps) {
           <div className="wb-checks">
             <h4>{t('checksTitle')}</h4>
             <ChecksTable d={d} belt={p.belt} />
-            {fl && <p className="hint">{t('vertNote')}</p>}
-            {fp && <p className="hint">{t('planNote')}</p>}
+            {fl && <Tip k="vertNote" />}
+            {fp && <Tip k="planNote" />}
           </div>
         </div>
         <aside className="wb-side">

@@ -158,13 +158,11 @@ export function LigacaoModal({ meio, result, factory: f, flow, data, lang, dispa
             ))}
           </ul>
           {geo && <div className="pl-insp-sub">{t('plMapMeioSize')}: {sizeText(rotSize(geo, rot))}</div>}
-          <p className="pl-note">{t(mapView === 'planta' ? 'plLigMoveHint' : 'plLigBendHint')}</p>
           {placed && <button type="button" className="pl-btn" onClick={() => dispatch({ type: 'placeLig', meio: meio.id, place: null, view: mapView })}>{t('plLigReset')}</button>}
           {bent && <button type="button" className="pl-btn" onClick={() => dispatch({ type: 'bendLinks', links: meio.links, off: null })}>{t('plLigStraighten')}</button>}
           {canOpen && (
             <>
               <a className="pl-btn pl-link" href={balancerUrl(meio, f, flow, data, lang, altKey)} target="_blank" rel="noopener">{t('plLigOpenBalancer')}</a>
-              <p className="pl-note">{t('plMeioHint')}</p>
             </>
           )}
         </aside>

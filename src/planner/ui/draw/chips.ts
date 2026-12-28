@@ -40,8 +40,8 @@ const DOT_R = 7;
 
 // Ligação compacta (como no Modeler): um ponto grosso no meio da esteira e, em cima, o ícone do item e a vazão (na
 // Montar, a do link daquela esteira). O ponto leva a cor do chip: falta coral, balancer laranja, o resto claro; com a
-// ligação selecionada, um anel laranja.
-function drawDot(ctx: CanvasRenderingContext2D, c: ViewChip, lab: ChipLabel, o: DrawOpts): void {
+// ligação selecionada, um anel laranja. riding: os itens já andam na esteira, então o ícone ao lado da vazão sai.
+function drawDot(ctx: CanvasRenderingContext2D, c: ViewChip, lab: ChipLabel, o: DrawOpts, riding: boolean): void {
   const th = o.theme, bal = lab.kind === 'balancer' || lab.kind === 'sink';
   ctx.beginPath(); ctx.arc(c.x, c.y, DOT_R, 0, Math.PI * 2);
   ctx.fillStyle = lab.short ? th.deficit : bal ? th.ficsit : th.lineHi; ctx.fill();
@@ -49,7 +49,7 @@ function drawDot(ctx: CanvasRenderingContext2D, c: ViewChip, lab: ChipLabel, o: 
   if (o.selected.has(c.meio)) { ctx.beginPath(); ctx.arc(c.x, c.y, DOT_R + 4, 0, Math.PI * 2); ctx.strokeStyle = th.ficsit; ctx.stroke(); }
   const r = c.link ? c.link.rate : lab.rate, rate = r === null ? t('plUnbounded') : fmt(r);
   ctx.font = `700 13px ${th.body}`;
-  const rw = ctx.measureText(rate).width, img = o.icon(lab.item), iw = img ? 18 + 4 : 0;
+  const rw = ctx.measureText(rate).width, img = riding && !o.fluid(lab.item) ? null : o.icon(lab.item), iw = img ? 18 + 4 : 0;
   let x = c.x - (iw + rw) / 2;
   const y = c.y - DOT_R - 13;
   if (img) { ctx.drawImage(img, x, y - 9, 18, 18); x += iw; }
@@ -58,12 +58,12 @@ function drawDot(ctx: CanvasRenderingContext2D, c: ViewChip, lab: ChipLabel, o: 
   ctx.fillStyle = lab.short ? th.deficitInk : th.ink; ctx.fillText(rate, x, y + 1);
 }
 
-export function drawChips(ctx: CanvasRenderingContext2D, chips: ViewChip[], o: DrawOpts): void {
+export function drawChips(ctx: CanvasRenderingContext2D, chips: ViewChip[], o: DrawOpts, riding = false): void {
   const th = o.theme;
   for (const c of chips) {
     const lab = o.chip(c.meio);
     if (!lab) continue;
-    if (c.compact) { drawDot(ctx, c, lab, o); continue; }
+    if (c.compact) { drawDot(ctx, c, lab, o, riding); continue; }
     const on = o.selected.has(c.meio), hov = o.hover === c.meio;
     const x = c.x - c.w / 2, y = c.y - c.h / 2;
     ctx.fillStyle = on ? '#2b2010' : th.bench;

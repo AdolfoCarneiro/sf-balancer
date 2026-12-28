@@ -144,3 +144,11 @@ test('lista: as fileiras de um bloco numa linha só, sem perder passo', () => {
   assert.deepEqual(lines.flat(), steps);
   assert.deepEqual(listLines([]), []);
 });
+
+test('passo a passo: destinos ligados direto e cheios viram um passo só', () => {
+  const f = caso1(), { rs } = plan(f), m = meiosOf(f)[0], p = rs.get(m.id)!.plan;
+  const a = p.alternatives.find(x => x.regroup && x.key.endsWith(':direto'));
+  if (!a) return assert.fail('sem a reagrupada direta');
+  const v = flowView(m, f, plan(f).flow, data, a.key);
+  assert.equal(v.build.filter(s => s.includes(' → D')).length, 1, v.build.join('\n'));
+});

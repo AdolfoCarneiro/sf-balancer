@@ -55,12 +55,19 @@ export function planSteps(base: Plan, a: Alt, linkOnly = false): string[] {
   for (const hv of a.view.headers || []) {
     steps.push(t('stepHeader', hv.h.inputs.map(O).join(' + '), hv.h.members.map(Dn).join(', '), hv.junctions, fmt(hv.inEdges.reduce((s: number, e: number) => s + fl(e), 0))));
   }
+  // Destinos cheios por uma linha só, sem peça: um passo para todos os de mesma taxa, em vez de um por linha.
+  const same = new Map<string, { at: number; pairs: string[] }>();
   for (const fv of a.view.bal || a.view.headers ? [] : a.view.feeds.slice().sort((x: any, y: any) => x.f.dst.id - y.f.dst.id)) {
     const f = fv.f, ds = a.dests.get(f.dst.id);
     const mains = f.mains.map((l: Line, i: number) => {
       const held = a.sources.get(l.id).held;
       return t('stepMainPass', O(l), fmt(fl(fv.mainEdges[i])), held > 0.05 ? fmt(held) : null);
     }).join(' + ');
+    if (f.mains.length === 1 && fv.overflowNode === null && fv.partEdge === null && !fv.inbound.length && ds.short <= 0.05) {
+      const rate = fmt(f.dst.rate), pair = `${O(f.mains[0])} → ${Dn(f.dst)}`, g = same.get(rate);
+      if (g) g.pairs.push(pair); else same.set(rate, { at: steps.push('') - 1, pairs: [pair] });
+      continue;
+    }
     let s = t('stepDstHead', Dn(f.dst), fmt(f.dst.rate));
     if (fv.overflowNode !== null) {
       const toD = fv.overflowTo === null ? null : dstTag(fv.overflowTo);
@@ -76,6 +83,7 @@ export function planSteps(base: Plan, a: Alt, linkOnly = false): string[] {
     s += ds.short > 0.05 ? t('stepShort', fmt(ds.short)) : t('stepFull');
     steps.push(s);
   }
+  for (const [rate, g] of same) steps[g.at] = t('stepDirectMany', g.pairs.join(', '), rate);
   if (a.view.drains.length) {
     const tot = a.view.drains.reduce((acc: number, d: any) => acc + fl(d.sinkEdge), 0);
     steps.push(t('stepDrain', a.view.drains.map((d: any) => O(d.line)).join(', '), a.view.drains.length, fmt(tot)));
